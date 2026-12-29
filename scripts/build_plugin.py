@@ -16,14 +16,14 @@ def is_shipped(path: Path, folder: Path) -> bool:
     return path.is_file() and not SKIPPED_NAMES.intersection(path.relative_to(folder).parts)
 
 
-def plugin_files() -> list:
+def list_plugin_files() -> list:
     return sorted(p.relative_to(PLUGIN_DIR).as_posix() for p in PLUGIN_DIR.rglob("*") if is_shipped(p, PLUGIN_DIR))
 
 
 def build_plugin(output: Path) -> Path:
     output.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(output, "w") as archive:
-        for name in plugin_files():
+        for name in list_plugin_files():
             info = zipfile.ZipInfo(name, FIXED_TIME)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = FIXED_MODE << 16

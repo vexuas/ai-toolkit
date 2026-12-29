@@ -15,8 +15,8 @@ import build_plugin  # noqa: E402
 
 ROOT = build_plugin.ROOT
 PLUGIN_DIR = build_plugin.PLUGIN_DIR
-PLUGIN_PATH = PLUGIN_DIR.relative_to(ROOT).as_posix()
-MANIFEST_PATH = PLUGIN_PATH + "/.claude-plugin/plugin.json"
+PLUGIN_DIR_IN_REPO = PLUGIN_DIR.relative_to(ROOT).as_posix()
+MANIFEST_PATH = PLUGIN_DIR_IN_REPO + "/.claude-plugin/plugin.json"
 PLUGIN_ID = "personal-workflows@vexuas-plugins"
 INSTALL_HINT = "claude is not installed, run: npm install -g @anthropic-ai/claude-code"
 TIMEOUT_SECONDS = 60
@@ -30,7 +30,7 @@ class CheckSkipped(Exception):
     pass
 
 
-def run(command: list, cwd: Path = ROOT, env: dict = None) -> subprocess.CompletedProcess:
+def run_command(command: list, cwd: Path = ROOT, env: dict = None) -> subprocess.CompletedProcess:
     return subprocess.run(
         command,
         cwd=str(cwd),
@@ -50,7 +50,7 @@ def build_isolated_env(config_dir: str) -> dict:
 
 
 def run_claude(args: list, cwd: Path, env: dict) -> subprocess.CompletedProcess:
-    result = run(["claude"] + args, cwd, env)
+    result = run_command(["claude"] + args, cwd, env)
     if result.returncode != 0:
         raise CheckFailed("claude {} failed:\n{}{}".format(" ".join(args), result.stdout, result.stderr))
     return result
@@ -61,17 +61,17 @@ def check_validate() -> str:
         raise CheckFailed(INSTALL_HINT)
     with tempfile.TemporaryDirectory() as config_dir:
         env = build_isolated_env(config_dir)
-        for target in (".", PLUGIN_PATH):
+        for target in (".", PLUGIN_DIR_IN_REPO):
             run_claude(["plugin", "validate", target], ROOT, env)
     return "marketplace and plugin are valid"
 
 
-def parse_value(first: str, rest: list) -> str:
+def parse_value(same_line: str, next_lines: list) -> str:
     """Read one frontmatter value, or return None if YAML could read it differently."""
-    continued = [line.strip() for line in rest if line.strip()]
-    if re.match(r"^[>|][-+]?$", first):
+    continued = [line.strip() for line in next_lines if line.strip()]
+    if re.match(r"^[>|][-+]?$", same_line):
         return " ".join(continued)
-    value = " ".join(([first] if first else []) + continued)
+    value = " ".join(([same_line] if same_line else []) + continued)
     if value.startswith('"'):
         quoted = re.match(r'^"((?:[^"\\]|\\["\\/ntr])*)"$', value)
         return re.sub(r'\\(["\\/])', r"\1", quoted.group(1)) if quoted else None
@@ -113,7 +113,7 @@ def parse_frontmatter(text: str) -> dict:
     return parsed
 
 
-def read_names() -> tuple:
+def read_skills_and_agents() -> tuple:
     names = {"skills": set(), "agents": set()}
     problems = []
     for folder in sorted(p for p in (PLUGIN_DIR / "skills").iterdir() if p.is_dir()):
@@ -122,21 +122,21 @@ def read_names() -> tuple:
             problems.append(folder.relative_to(ROOT).as_posix() + ": SKILL.md is missing")
     for kind, pattern in (("skills", "skills/*/SKILL.md"), ("agents", "agents/*.md")):
         for path in sorted(PLUGIN_DIR.glob(pattern)):
-            shown = path.relative_to(ROOT).as_posix()
+            relative_path = path.relative_to(ROOT).as_posix()
             try:
                 fields = parse_frontmatter(path.read_text(encoding="utf-8"))
             except CheckFailed as error:
-                problems.append("{}: {}".format(shown, error))
+                problems.append("{}: {}".format(relative_path, error))
                 continue
             names[kind].add(fields["name"])
             # claude.ai rejects the upload, and claude plugin validate does not notice.
             if "<" in fields["description"] or ">" in fields["description"]:
-                problems.append(shown + ": description contains < or >")
+                problems.append(relative_path + ": description contains < or >")
     return names["skills"], names["agents"], problems
 
 
 def check_descriptions() -> str:
-    skills, agents, problems = read_names()
+    skills, agents, problems = read_skills_and_agents()
     if problems:
         raise CheckFailed("\n".join(problems))
     return "{} skills and {} agents have a clean name and description".format(len(skills), len(agents))
@@ -152,15 +152,15 @@ def check_one_version() -> str:
     return "version {} is set in plugin.json only".format(version)
 
 
-def git(*args: str) -> str:
-    result = run(["git"] + list(args))
+def run_git(*args: str) -> str:
+    result = run_command(["git"] + list(args))
     if result.returncode != 0:
         raise CheckFailed("git {} failed: {}".format(args[0], result.stderr.strip()))
     return result.stdout.strip()
 
 
 def is_commit(ref: str) -> bool:
-    return run(["git", "rev-parse", "--verify", "--quiet", ref + "^{commit}"]).returncode == 0
+    return run_command(["git", "rev-parse", "--verify", "--quiet", ref + "^{commit}"]).returncode == 0
 
 
 def check_version_bump() -> str:
@@ -171,16 +171,16 @@ def check_version_bump() -> str:
         raise CheckSkipped("the base is all zeros")
     if not is_commit(base):
         raise CheckSkipped("base {} is not in the local history".format(base))
-    merge_base = run(["git", "merge-base", base, "HEAD"]).stdout.strip()
+    merge_base = run_command(["git", "merge-base", base, "HEAD"]).stdout.strip()
     if not merge_base:
         raise CheckSkipped("no shared history with " + base)
-    if run(["git", "cat-file", "-e", merge_base + ":" + MANIFEST_PATH]).returncode != 0:
+    if run_command(["git", "cat-file", "-e", merge_base + ":" + MANIFEST_PATH]).returncode != 0:
         return "the plugin is new compared with " + base
-    changed = git("diff", "--name-only", merge_base, "--", PLUGIN_PATH)
-    changed += git("ls-files", "--others", "--exclude-standard", "--", PLUGIN_PATH)
+    changed = run_git("diff", "--name-only", merge_base, "--", PLUGIN_DIR_IN_REPO)
+    changed += run_git("ls-files", "--others", "--exclude-standard", "--", PLUGIN_DIR_IN_REPO)
     if not changed:
         return "no plugin changes since " + base
-    old = json.loads(git("show", merge_base + ":" + MANIFEST_PATH)).get("version")
+    old = json.loads(run_git("show", merge_base + ":" + MANIFEST_PATH)).get("version")
     new = json.loads((ROOT / MANIFEST_PATH).read_text()).get("version")
     if [int(part) for part in new.split(".")] <= [int(part) for part in old.split(".")]:
         raise CheckFailed("plugin files changed, so version {} must be higher than {}".format(new, old))
@@ -208,7 +208,7 @@ def check_build() -> str:
     return "{} files match the plugin folder".format(len(source))
 
 
-def read_init(output: str) -> dict:
+def find_init_message(output: str) -> dict:
     for line in output.splitlines():
         try:
             message = json.loads(line)
@@ -222,14 +222,16 @@ def read_init(output: str) -> dict:
 def check_install() -> str:
     if not shutil.which("claude"):
         raise CheckFailed(INSTALL_HINT)
-    skills, agents, _ = read_names()
+    skills, agents, _ = read_skills_and_agents()
     with tempfile.TemporaryDirectory() as config_dir, tempfile.TemporaryDirectory() as work_dir:
         env = build_isolated_env(config_dir)
         run_claude(["plugin", "marketplace", "add", str(ROOT)], Path(work_dir), env)
         run_claude(["plugin", "install", PLUGIN_ID], Path(work_dir), env)
         # Exits 1 when signed out, after it has already listed what it loaded.
-        session = run(["claude", "-p", "hi", "--output-format", "stream-json", "--verbose"], Path(work_dir), env)
-    init = read_init(session.stdout)
+        session = run_command(
+            ["claude", "-p", "hi", "--output-format", "stream-json", "--verbose"], Path(work_dir), env
+        )
+    init = find_init_message(session.stdout)
     problems = []
     for kind, expected in (("skills", skills), ("agents", agents)):
         loaded = {n.split(":", 1)[1] for n in init.get(kind, []) if n.startswith("personal-workflows:")}
