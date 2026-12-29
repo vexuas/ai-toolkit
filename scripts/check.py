@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-"""Run every repo check, locally and in CI."""
-
 import json
 import os
 import re
@@ -193,7 +191,7 @@ def read_tree(folder: Path) -> dict:
     return {
         path.relative_to(folder).as_posix(): path.read_bytes()
         for path in folder.rglob("*")
-        if path.is_file() and not build_plugin.SKIPPED_NAMES.intersection(path.relative_to(folder).parts)
+        if build_plugin.is_shipped(path, folder)
     }
 
 

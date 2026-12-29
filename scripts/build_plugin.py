@@ -12,12 +12,12 @@ FIXED_TIME = (1980, 1, 1, 0, 0, 0)
 FIXED_MODE = 0o100644
 
 
-def is_shipped(path: Path) -> bool:
-    return path.is_file() and not SKIPPED_NAMES.intersection(path.relative_to(PLUGIN_DIR).parts)
+def is_shipped(path: Path, folder: Path) -> bool:
+    return path.is_file() and not SKIPPED_NAMES.intersection(path.relative_to(folder).parts)
 
 
 def plugin_files() -> list:
-    return sorted(p.relative_to(PLUGIN_DIR).as_posix() for p in PLUGIN_DIR.rglob("*") if is_shipped(p))
+    return sorted(p.relative_to(PLUGIN_DIR).as_posix() for p in PLUGIN_DIR.rglob("*") if is_shipped(p, PLUGIN_DIR))
 
 
 def build_plugin(output: Path) -> Path:

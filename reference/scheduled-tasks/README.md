@@ -12,6 +12,8 @@ Every name, channel id, database id and file key is replaced with a `<PLACEHOLDE
 
 ## The nine tasks
 
+Eight files, because `sprint-topics-digest.md` covers two tasks.
+
 | File | Schedule (cron) | What it did |
 | --- | --- | --- |
 | `daily-pr-review-digest.md` | Weekdays 11:00 (`0 11 * * 1-5`) | Posted open PRs with no review yet to a chat channel, pinging requested reviewers |
