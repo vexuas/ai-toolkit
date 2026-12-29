@@ -1,0 +1,12 @@
+{
+  "name": "vexuas-plugins",
+  "owner": { "name": "vexuas" },
+  "metadata": { "description": "Personal Claude Code plugins." },
+  "plugins": [
+    {
+      "name": "personal-workflows",
+      "source": "./plugins/personal-workflows",
+      "description": "Plan-to-PR agents, PR reviews, manual branch checks and worktree cleanup."
+    }
+  ]
+}
