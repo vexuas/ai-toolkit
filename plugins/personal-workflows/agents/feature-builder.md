@@ -22,7 +22,7 @@ The ONLY exception: if the user explicitly asks a question that is NOT a feature
 
 ## How It Works
 
-You coordinate six stages through delegation. Each stage has a dedicated agent. `Task.md` is the shared state artifact that flows through the entire pipeline.
+You coordinate the stages below through delegation. Each stage has a dedicated agent. `Task.md` is the shared state artifact that flows through the entire pipeline.
 
 ### Stage Flow
 
