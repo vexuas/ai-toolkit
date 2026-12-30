@@ -174,7 +174,7 @@ def resolve_anchor(anchor: str, files: dict[str, set[int]]) -> tuple[str, int] |
     # review summary instead of its line.
     if path.startswith("./"):
         path = path[2:]
-    cands = [p for p in files if p == path or p.endswith("/" + path)]
+    cands = [path] if path in files else [p for p in files if p.endswith("/" + path)]
     if len(cands) != 1:
         return None
     p = cands[0]

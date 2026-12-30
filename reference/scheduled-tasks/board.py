@@ -109,8 +109,8 @@ def same_sha(stored: str | None, current: str | None) -> bool:
 def load_state() -> dict:
     try:
         return json.loads(STATE.read_text())
-    except Exception:
-        return {"prs": {}}
+    except (OSError, ValueError) as error:
+        sys.exit(f"cannot read {STATE}, not touching it: {error}")
 
 
 def save_state(s: dict) -> None:
@@ -440,7 +440,7 @@ def resolve_anchor(anchor: str, files: dict[str, set[int]]) -> tuple[str, int] |
     # review summary instead of its line.
     if path.startswith("./"):
         path = path[2:]
-    cands = [p for p in files if p == path or p.endswith("/" + path)]
+    cands = [path] if path in files else [p for p in files if p.endswith("/" + path)]
     if len(cands) != 1:
         return None
     p = cands[0]
