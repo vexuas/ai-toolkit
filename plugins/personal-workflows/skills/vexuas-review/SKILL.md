@@ -12,8 +12,14 @@ allowed-tools:
   - Grep
   - Glob
   - Write
-  - Bash(gh *)
-  - Bash(git *)
+  - Bash(gh pr view *)
+  - Bash(gh pr diff *)
+  - Bash(git diff *)
+  - Bash(git log *)
+  - Bash(git show *)
+  - Bash(git status *)
+  - Bash(git merge-base *)
+  - Bash(git fetch *)
   - Bash(jq *)
   - Bash(rg *)
 ---
