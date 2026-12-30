@@ -63,7 +63,7 @@ The `2>&1 | cat` on every `gh` command forces non-interactive mode and prevents 
 - **Always use file-based PR body** (`--body-file`). Never use inline `--body`.
 - **Always pipe `gh` commands through `2>&1 | cat`** to defeat TTY detection.
 - If `gh` is not available, present the title and description for the user to create manually.
-- If the branch has already been pushed, skip the push step.
+- Skip the push step only if the remote branch already has your latest commit.
 - If all changes are already committed, skip the commit step.
 - Do NOT install plugins, MCP servers, or any tooling.
 
