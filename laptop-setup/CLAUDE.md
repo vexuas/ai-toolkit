@@ -7,6 +7,9 @@ Preferences that apply in every project. A project's own `CLAUDE.md` wins where 
 - Casual, direct, plain language, framed as "we". No em dashes: use commas, parentheses or two sentences.
 - Bullets when listing several points. No jargon the reader has not used themself.
 - PR description: one Summary. One sentence on why the PR exists, three or four short bullets, one line of caveats, one line of checks.
+- Open a PR description with the problem, then say what changes.
+- Write PR bullets as full sentences about what someone can now do, not clipped fragments.
+- PR titles start with a capital after the prefix, like "feat: Show closed items in Activity".
 - Never narrate how a change came to be, and never claim a check that was not run.
 - Re-read a live PR body before rewriting it and keep the author's own edits.
 - Review comments: questions for real challenges, "let's" plus the reason for conventions, nit tags, short, and end on the point with no reassuring tail.
