@@ -1,8 +1,8 @@
 # ai-toolkit
 
-The **repo** is `ai-toolkit`, the main copy of my Claude setup.
-The **marketplace** is `vexuas-plugins`, the catalog that tells Claude Code what it can install from here.
-The **plugin** is `personal-workflows`, the skills and agents you actually install.
+This is my AI dev workflow setup: the skills and agents I use, my laptop config and some old scheduled task prompts. I'm primarily using Claude at the moment, so everything here is built for that.
+
+The skills and agents come as a plugin called `personal-workflows`, so you can install them in Claude Code straight from this repo.
 
 What's in the top folders:
 
@@ -19,6 +19,8 @@ What's in the top folders:
 claude plugin marketplace add vexuas/ai-toolkit
 claude plugin install personal-workflows@vexuas-plugins
 ```
+
+The first command adds this repo to Claude Code as a marketplace called `vexuas-plugins`. The second installs the plugin from it.
 
 The repo is public, so installing needs no GitHub sign-in. What's in the plugin and what it needs is in [its own README](plugins/personal-workflows/README.md).
 
