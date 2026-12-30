@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Audit every git worktree and local branch of a repo and say what is safe to remove.
 
-Read-only. Prints one TSV row per local branch (worktree-backed or not) with the
-facts the cleanup decision depends on, plus a suggested verdict. The verdict is a
+Read-only. Prints one TSV row per local branch (worktree-backed or not) and one per
+detached worktree, with the facts the cleanup decision depends on, plus a suggested verdict. The verdict is a
 starting point: rows marked `review:` need a human-shaped judgment call (read the
 PR's closing comment, decide whether a demo snapshot matters) that the skill body
 describes.
@@ -21,6 +21,7 @@ import re
 import subprocess
 import sys
 from dataclasses import asdict, dataclass, field
+from pathlib import Path
 
 ISO_WEEK = re.compile(r"^\d{4}-W\d{2}$")
 
@@ -55,6 +56,7 @@ class Row:
     release_tags: str = ""  # final vX.Y.Z tags only; an rc tag does not mean shipped
     rc_tags: str = ""
     other_remotes_containing: str = ""
+    has_shared_history: bool = True
     own_files: int = 0
     own_files_differ_from_main: int = 0
     verdict: str = ""
@@ -71,6 +73,39 @@ def worktree_map(root: str) -> dict[str, str]:
         elif line.startswith("branch "):
             mapping[line[len("branch ") :].removeprefix("refs/heads/")] = path
     return mapping
+
+
+def detached_worktrees(root: str) -> list[str]:
+    paths = []
+    path = ""
+    for line in git("worktree", "list", "--porcelain", cwd=root).splitlines():
+        if line.startswith("worktree "):
+            path = line[len("worktree ") :]
+        elif line == "detached":
+            paths.append(path)
+    return paths
+
+
+def detached_row(path: str) -> Row:
+    row = Row(branch="(detached)", worktree=path)
+    if not Path(path).is_dir():
+        row.verdict = "review: detached worktree, its folder is already gone"
+        row.reasons.append("`git worktree prune` clears it")
+        return row
+    row.tip, row.last_commit = git("log", "-1", "--format=%h%x09%cs", cwd=path).split("\t")
+    fill_dirty(row)
+    row.verdict = "review: detached worktree"
+    if row.dirty:
+        row.reasons.append(f"{row.dirty} dirty path(s): {row.dirty_sample}")
+    if not git("for-each-ref", "--contains", "HEAD", cwd=path):
+        row.reasons.append("its commits are on no branch or tag, removing it loses them")
+    return row
+
+
+def fill_dirty(row: Row) -> None:
+    status = [l for l in git("status", "--porcelain", cwd=row.worktree).splitlines() if l]
+    row.dirty = len(status)
+    row.dirty_sample = "; ".join(s.strip() for s in status[:3])
 
 
 def local_branches(root: str) -> list[tuple[str, str, str, str, str]]:
@@ -104,17 +139,19 @@ def pr_for(repo: str, branch: str, root: str) -> dict | None:
     return prs[0]
 
 
-def own_files_check(root: str, main_ref: str, branch: str) -> tuple[int, int]:
+def own_files_check(root: str, main_ref: str, branch: str) -> tuple[int, int] | None:
     """How many files the branch changed vs its merge-base, and how many of those
-    still differ from main. 0 differing means main already holds everything."""
+    still differ from main. 0 differing means main already holds everything.
+    None means the branch shares no history with main."""
     base = git("merge-base", main_ref, branch, cwd=root, check=False)
     if not base:
-        return 0, 0
-    files = [f for f in git("diff", "--name-only", base, branch, cwd=root).splitlines() if f]
+        return None
+    # -z because git escapes accented names otherwise, and the escaped name matches no file.
+    files = [f for f in git("diff", "--name-only", "-z", base, branch, cwd=root).split("\0") if f]
     if not files:
         return 0, 0
     differing = [
-        f for f in git("diff", "--name-only", main_ref, branch, "--", *files, cwd=root).splitlines() if f
+        f for f in git("diff", "--name-only", "-z", main_ref, branch, "--", *files, cwd=root).split("\0") if f
     ]
     return len(files), len(differing)
 
@@ -145,9 +182,7 @@ def audit(root: str, fetch: bool) -> list[Row]:
             row.ahead = int(git("rev-list", "--count", f"{upstream}..{branch}", cwd=root) or 0)
 
         if row.worktree:
-            status = [l for l in git("status", "--porcelain", cwd=row.worktree).splitlines() if l]
-            row.dirty = len(status)
-            row.dirty_sample = "; ".join(s.strip() for s in status[:3])
+            fill_dirty(row)
 
         pr = pr_for(repo, branch, root)
         if pr:
@@ -172,9 +207,14 @@ def audit(root: str, fetch: bool) -> list[Row]:
         ]
         row.other_remotes_containing = " ".join(containing[:4])
 
-        row.own_files, row.own_files_differ_from_main = own_files_check(root, main_ref, branch)
+        own_files = own_files_check(root, main_ref, branch)
+        if own_files is None:
+            row.has_shared_history = False
+        else:
+            row.own_files, row.own_files_differ_from_main = own_files
         decide(row, main)
         rows.append(row)
+    rows.extend(detached_row(path) for path in detached_worktrees(root))
     return rows
 
 
@@ -225,7 +265,9 @@ def suggest(row: Row, main: str) -> None:
             row.verdict = "keep: release branch not yet tagged"
         return
 
-    if row.own_files and row.own_files_differ_from_main == 0:
+    if not row.has_shared_history:
+        row.verdict = "review: no PR and no shared history with main"
+    elif row.own_files and row.own_files_differ_from_main == 0:
         row.verdict = "remove: no PR, but every file it touched matches main"
     elif row.own_files == 0 and row.worktree:
         row.verdict = "keep: fresh worktree, nothing committed yet"

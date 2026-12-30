@@ -28,7 +28,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/audit.py" | column -t -s $'\t'   # from ins
 python3 "${CLAUDE_SKILL_DIR}/scripts/audit.py" /path/to/repo --json
 ```
 
-It fetches with prune, then emits one row per local branch with: worktree (if any), remote
+It fetches with prune, then emits one row per local branch, plus one per detached worktree, with: worktree (if any), remote
 state (`tracked` / `gone` / `none`), dirty path count, PR number/state/base/merge date,
 whether the tip equals the PR head, release tags containing the tip, other remote branches
 containing the tip, and a suggested verdict. Verdicts come in three flavours:
@@ -71,6 +71,13 @@ branch deleted around the same date) and diff against that PR's head SHA; the ob
 usually still in the local store even after the branch is gone. Old release branches that
 show commits `git cherry` cannot match on main are normally conflict-resolved
 cherry-picks; confirm the ticket's PR merged to main and move on.
+
+**No shared history with main.** There is nothing to compare against, so look at the commits
+themselves (`git log <branch>`) and ask before removing.
+
+**Detached worktrees.** Usually a leftover from an interrupted `/review-my-pr`. When the
+reason says its commits are on no branch or tag, stop and ask. There is no branch to delete,
+so removing one is just `git worktree remove <path>`.
 
 **Dirty worktrees.** These usually hold only untracked tool leftovers
 (`.agents/skills/`, `.codex/`) or a regenerated file. Look at the sample the
