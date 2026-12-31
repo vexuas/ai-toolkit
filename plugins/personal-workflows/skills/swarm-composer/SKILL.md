@@ -1,0 +1,160 @@
+---
+name: swarm-composer
+description: >
+  Decide whether a task should go to one agent, a few or many, and write the brief for each.
+  Shows the split, the reason and every brief, then waits for a go before launching anything.
+  Use when the user types "/swarm-composer", asks whether or how to split work across agents
+  ("should this be one agent or several", "can we run these in parallel", "split this backlog
+  between agents"), or hands over a backlog to share out. Not for ordinary feature requests,
+  bug fixes or plans that don't ask about splitting the work.
+---
+
+# swarm-composer
+
+Agents are great for separate pieces of work, but they get in each other's way on one
+connected job. So before launching a bunch of them, we work out how many the task really
+wants, write what each one needs to know, and show it. Nothing launches until the user says go.
+
+This session is the lead: it splits the work, launches the agents and puts the results together.
+
+## 1. List the pieces
+
+Read enough of the code to name each piece and its files. If there's no repo to look at, go by
+the description and say so. Don't launch agents to do this.
+
+## 2. Ask the four questions
+
+- Can we list the pieces?
+- Does each stand alone, without waiting on a choice made in another?
+- Does each have its own files, or only read?
+- Is each worth a fresh start? Every agent has to read its way in from nothing.
+
+Any "no" keeps those pieces with one agent.
+
+A shared file that only needs a line or two from each piece (a changelog, a version number, an
+index) doesn't fail the third question. The lead edits it, no agent does.
+
+## 3. Let the task set the number
+
+One agent per piece that passes, and tiny pieces get grouped. There's no target to hit or stay
+under, so say why it came out at that number.
+
+When the answer is one:
+
+- **Small job:** this session does it from the brief after the go.
+- **Big connected feature:** the brief goes to the `planner` agent and the normal pipeline takes
+  over.
+
+## 4. Same change, many times
+
+One agent does the first piece. We check it, fix the brief if needed, then the rest start. The
+first agent counts in the number.
+
+## 5. A backlog
+
+Sort before splitting, and show the sorting as a table:
+
+| Ticket is | It goes to |
+| --- | --- |
+| Clear and separate | An agent of its own |
+| Touching the same files as another | One shared agent, working in order |
+| Vague | Back to the user as a specific question, or a read-only look if they'd rather |
+| A big connected feature | The normal pipeline, starting with `planner` |
+
+Vague and pipeline tickets are only listed. They get no brief, don't count in the number and
+don't start on this go. A big feature needs the user around, so it gets its own run later. If the
+tickets live in a tracker, only read them.
+
+## 6. Show it and wait
+
+Use this format:
+
+```text
+Split: 3 agents
+Why: ...
+Order: all at once (or: 1 first, the rest after we've checked it)
+Branches and PRs: ...
+
+Agent 1: short name
+- Goal: ...
+- You can't see: ...
+- Your files: ...
+- Leave alone: ...
+- Agreed with others: ...
+- Done when: ...
+- Report back: ...
+```
+
+| Line | Holds |
+| --- | --- |
+| Goal | What's true when it's finished |
+| You can't see | Background from this conversation, decisions and why, and anything needed from git-ignored files like `Task.md`, pasted in |
+| Your files | The branch to start (filled in with the starting commit at launch), then the files it may edit, or "read only" |
+| Leave alone | Files others own, shared files the lead edits, and anything not to change |
+| Agreed with others | Exact names and shapes shared between pieces, or "nothing shared" |
+| Done when | The exact command and the expected result, plus any install step a fresh checkout needs |
+| Report back | Files changed, choices the brief didn't cover, anything the others need to know |
+
+- Use `Split: 1 agent` for one. It still gets its brief, even when that's this session or `planner`.
+- Every agent gets a full brief, even when they're alike. An agent only sees its own, so never
+  write "same as above".
+- "Report back:" only shows up inside a brief.
+- A read-only look at a vague ticket only gets a brief once the user asks for it.
+
+After the briefs, list:
+
+- any tickets that went elsewhere
+- the lead's own jobs
+- what the go covers: launching, and agents committing on their own local branches, not pushing
+
+Then stop and end the turn. Don't launch anything in the same turn.
+
+## 7. Launch, after the go
+
+For agents that edit:
+
+1. Check for work the agents would miss: `git fetch origin`, `git status --porcelain`, then
+   `git log --oneline <default branch on origin>..HEAD`. Find the default branch with
+   `git symbolic-ref --short refs/remotes/origin/HEAD`, or use `origin/main` or `origin/master`
+   when that isn't set. Ignore `.claude/worktrees/` in the status, those are agents' checkouts.
+2. If that turns up uncommitted work or commits of our own, tell the user before launching. The
+   agents' worktrees start from GitHub's default branch, so they miss both, pushed or not.
+3. If the agents need uncommitted work, stop and ask the user to commit it, or to let us.
+4. Pick the starting commit:
+   - **Pieces of one job** start from the job branch's latest commit. That's our current branch if
+     it's already for this job. If not, create it from the default branch on origin, or ask first
+     if the job needs commits that aren't there yet.
+   - **Separate tickets** start from the default branch on origin. If they need our unpushed work,
+     ask first.
+5. Put `git switch -c <branch> <commit>` in "Your files" as the agent's first command. Every
+   agent gets its own branch name, or one per ticket if it has unrelated tiny tickets.
+6. Launch with `isolation: "worktree"` on each Agent call that edits, and put the calls for one
+   round in the same response so they run together.
+7. Tell each agent to commit on its own branch, never push, and report back rather than guess
+   when the brief doesn't cover something, since it can't ask the user.
+
+Agents that only read don't need a worktree or a branch. `planner` runs without a worktree too:
+it only writes `Task.md`, which is git-ignored, so the plan would be lost with the worktree.
+
+For a repeated change, launch the first one alone. Read its diff, run its check and bring it
+into the job branch, then start the rest from that new commit so they can see the finished
+example.
+
+If an agent fails or two clash, stop launching, find what the brief got wrong, fix it, and show
+the new brief before trying again. Give the retry a new branch name, since the old one is taken.
+
+## 8. Finish
+
+- Check each agent only changed its own files: `git diff --name-only <starting commit>..<branch>`.
+- **Pieces of one job:** the lead merges each branch into the job branch, edits the shared files,
+  and runs the project's full checks on the result. One branch, one PR.
+- **Separate tickets:** work in each agent's own worktree, since git won't open the same branch in
+  two places. Add that ticket's lines to the shared files, commit, then run the full checks there.
+  One branch and one PR each. Tickets that touch the same files share a branch and PR, with a
+  commit per ticket. Tickets grouped only because they're tiny still get one each.
+- Then one fresh read-only agent per PR reviews the diff against the briefs. Fix what's real, in
+  the same place the branch is open, and run the checks again.
+- Show the PRs we'd open and wait for a second go before pushing. Open them as drafts.
+- **Read-only work:** put the reports together into one answer. No merge, no PR.
+
+Leave the worktrees in place and point to `worktree-cleanup` for clearing them out later.
