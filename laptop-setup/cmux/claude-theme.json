@@ -1,0 +1,11 @@
+{
+  "name": "Autumn leaves",
+  "base": "dark-ansi",
+  "overrides": {
+    "userMessageBackground": "#3d1419",
+    "userMessageBackgroundHover": "#521c22",
+    "inactive": "#b3a79f",
+    "subtle": "#8a7a72",
+    "promptBorder": "#b8562e"
+  }
+}

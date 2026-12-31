@@ -8,7 +8,7 @@ What's in the top folders:
 
 - `.claude-plugin/`: the marketplace catalog
 - `.github/`: runs the checks on GitHub
-- `laptop-setup/`: my global Claude Code instructions and settings
+- `laptop-setup/`: my global Claude Code instructions and settings, and my cmux look
 - `plugins/`: the plugin itself
 - `reference/`: old scheduled task prompts
 - `scripts/`: build and check scripts
@@ -28,6 +28,7 @@ The repo is public, so installing needs no GitHub sign-in. What's in the plugin 
 
 - Copy `laptop-setup/CLAUDE.md` to `~/.claude/CLAUDE.md` if there isn't one yet.
 - Got a `~/.claude/settings.json` already? Merge `laptop-setup/settings.json` into it by hand, never overwrite it.
+- For the cmux look, follow [its README](laptop-setup/cmux/README.md).
 
 ## Update a machine
 
