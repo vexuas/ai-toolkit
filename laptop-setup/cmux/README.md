@@ -12,9 +12,25 @@ It backs up your old config first (in `~/.config/cmux/look-backups/`), so don't 
 
 cmux somewhere other than `~/Applications`? Run `CMUX_APP="/path/to/cmux NEXT DEV.app" ./apply.sh`.
 
+## Undoing it
+
+Each run gets its own backup folder, so the oldest one is how things were before you ever ran this. Copy these back:
+
+| Backup | Goes to |
+|---|---|
+| `cmux-next.json` | the `file` path that `cmux settings validate` prints |
+| `ghostty-config` | `~/.config/ghostty/config` |
+| `text-glow.glsl` | `~/.config/ghostty/text-glow.glsl` |
+| `claude-theme.json` | `~/.claude/themes/autumn-leaves.json` |
+
+Then run `cmux settings reload-configuration` in a cmux terminal, and pick your old theme in Claude Code with `/theme`.
+
+You'll only see files you already had. If there's no `ghostty-config`, just delete the block between the `ai-toolkit cmux look` lines in `~/.config/ghostty/config`.
+
 ## Tweaking it
 
 - **Opacity and colours:** the list at the top of `apply.sh`. Opacity is a bit backwards here: higher means you see less of the picture.
+- **New tabs:** the script also makes ⌘N open a terminal instead of the New Tab page, since that's what I like. Take out the `tabs.newTabTemplate` line in `apply.sh` if you don't want that.
 - **Text glow:** `STRENGTH` and `RADIUS` in `text-glow.glsl`.
 - **Claude Code colours:** `claude-theme.json`.
 
