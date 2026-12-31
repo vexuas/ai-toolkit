@@ -24,15 +24,15 @@ The first command adds this repo to Claude Code as a marketplace called `vexuas-
 
 The repo is public, so installing needs no GitHub sign-in. What's in the plugin and what it needs is in [its own README](plugins/personal-workflows/README.md).
 
-## How my cmux looks
+## My cmux setup
 
-An autumn leaves background on a black theme, with a maroon sidebar, a soft glow behind the text and matching Claude Code colours.
+I wanted my terminal to look nice. This is cmux NEXT DEV before and after I messed around with it:
 
 | Before | After |
 |---|---|
 | ![Default cmux with a plain dark grey window](laptop-setup/cmux/before.jpg) | ![My cmux with the autumn leaves background and maroon sidebar](laptop-setup/cmux/after.jpg) |
 
-Want it too? Follow [the setup steps](laptop-setup/cmux/README.md). The art is by `@in_ayauchi`.
+If you want the same thing, the steps are [here](laptop-setup/cmux/README.md). Art is by `@in_ayauchi`, go check them out.
 
 ## Laptop setup
 
