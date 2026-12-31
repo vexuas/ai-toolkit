@@ -41,9 +41,10 @@ under, so say why it came out at that number.
 
 When the answer is one:
 
-- **Small job:** this session does it from the brief after the go.
-- **Big connected feature:** the brief goes to the `planner` agent and the normal pipeline takes
-  over.
+- **Small job:** quick edits with nothing left to decide. This session does it from the brief after
+  the go, on a branch and not on the default one.
+- **Connected feature:** several parts that depend on each other, or a choice still to make, even
+  if each part looks small. The brief goes to the `planner` agent and the normal pipeline takes over.
 
 ## 4. Same change, many times
 
@@ -57,7 +58,8 @@ Sort before splitting, and show the sorting as a table:
 | Ticket is | It goes to |
 | --- | --- |
 | Clear and separate | An agent of its own |
-| Touching the same files as another | One shared agent, working in order |
+| Touching the same files as another, or building on it | One shared agent, working in order |
+| Tiny | Grouped with other tiny ones in one agent |
 | Vague | Back to the user as a specific question, or a read-only look if they'd rather |
 | A big connected feature | The normal pipeline, starting with `planner` |
 
@@ -150,8 +152,9 @@ the new brief before trying again. Give the retry a new branch name, since the o
   and runs the project's full checks on the result. One branch, one PR.
 - **Separate tickets:** work in each agent's own worktree, since git won't open the same branch in
   two places. Add that ticket's lines to the shared files, commit, then run the full checks there.
-  One branch and one PR each. Tickets that touch the same files share a branch and PR, with a
-  commit per ticket. Tickets grouped only because they're tiny still get one each.
+  One branch and one PR each. Tickets that touch the same files or build on each other share a
+  branch and PR, with a commit per ticket. Tickets grouped only because they're tiny still get one
+  each.
 - Then one fresh read-only agent per PR reviews the diff against the briefs. Fix what's real, in
   the same place the branch is open, and run the checks again.
 - Show the PRs we'd open and wait for a second go before pushing. Open them as drafts.
