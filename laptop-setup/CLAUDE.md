@@ -16,6 +16,9 @@ Preferences that apply in every project. A project's own `CLAUDE.md` wins where 
 - Ticket and issue titles are one short action, no "and" lists.
 - Design docs: keep scope small, park cuts in a table, tables over prose, research on a separate page.
 - Decks: one story, one background palette, plain wording, no quality claims drawn from counts.
+- Anything written for me should sound like me talking, whatever it is (READMEs, PRs, docs, tickets, comments): say why first, use "I" or "we", keep it loose, asides are fine. Don't just list features.
+- The formats above decide what goes where, not how stiff it sounds. Commands and setup steps stay exact.
+- Never make up facts or opinions for me to sound personal.
 
 ## Code
 
