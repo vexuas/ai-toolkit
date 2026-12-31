@@ -14,7 +14,7 @@ cmux somewhere other than `~/Applications`? Run `CMUX_APP="/path/to/cmux NEXT DE
 
 ## Undoing it
 
-Each run gets its own backup folder, so the oldest one is how things were before you ever ran this. Copy these back:
+Each run gets its own backup folder, and the script prints which one. Copy these back from the first run's folder:
 
 | Backup | Goes to |
 |---|---|
@@ -25,7 +25,10 @@ Each run gets its own backup folder, so the oldest one is how things were before
 
 Then run `cmux settings reload-configuration` in a cmux terminal, and pick your old theme in Claude Code with `/theme`.
 
-You'll only see files you already had. If there's no `ghostty-config`, just delete the block between the `ai-toolkit cmux look` lines in `~/.config/ghostty/config`.
+It only backs up files you already had, so on a new laptop the first run might not make a folder at all. For anything missing:
+
+- **`cmux-next.json`:** run `cmux settings reset <name>` for each setting in the list at the top of `apply.sh`.
+- **`ghostty-config`:** delete the block between the `ai-toolkit cmux look` lines in `~/.config/ghostty/config`.
 
 ## Tweaking it
 
