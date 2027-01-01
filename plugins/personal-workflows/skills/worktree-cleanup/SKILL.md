@@ -118,7 +118,8 @@ git worktree prune
 
 The path comes from git because worktrees aren't all in one place: vexuas's sit next to the repo,
 and the ones agents use are inside it, under `.claude/worktrees/`. A detached worktree has no
-branch, so remove it by its path from `git worktree list`.
+branch, so remove it by its path from `git worktree list`. If it has a `Task.md`, copy that to
+`~/.claude/weekly-retro/notes/` first, named with the date, time and folder like in the loop.
 
 Orphan branches are a single `git branch -D a b c`. Never delete remote branches; the
 remote copy is what makes every one of these removals reversible, and the ones already
