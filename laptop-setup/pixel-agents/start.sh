@@ -19,7 +19,7 @@ major="${version#v}"
 [[ -f "$cli" && -f "$dir/dist/webview/index.html" ]] ||
   fail "There's no built office in $dir. Run npm install and npm run build there, or set PIXEL_AGENTS_DIR to where the fork is."
 # A build without the flag ignores it, and the statuses would quietly drift apart.
-grep -qF -- "--cmux" "$cli" || fail "The office in $dir has no --cmux. Switch it to feat/cmux-office and run npm run build."
+grep -qF -- "--cmux" "$cli" || fail "The office in $dir was built without --cmux. Check it's on the branch the README says, then run npm run build."
 
 [[ -x "${CMUX_TUI_CLI:-}" ]] || fail "This isn't a cmux terminal (CMUX_TUI_CLI isn't set). Run this from a terminal inside cmux."
 
