@@ -34,7 +34,11 @@ I wanted my terminal to look nice. This is cmux NEXT DEV before and after I mess
 
 If you want the same thing, the steps are [here](laptop-setup/cmux/README.md). Art is by `@in_ayauchi`, go check them out.
 
-There's also a little pixel office that sits next to my terminals and shows what all my agents are up to. The steps for that are [here](laptop-setup/pixel-agents/README.md).
+There's also a little pixel office that sits next to my terminals and shows what all my agents are up to. Each session gets its own room:
+
+![My cmux with the pixel office docked on the right, showing five rooms and a lounge](laptop-setup/pixel-agents/docked.jpg)
+
+The steps for that are [here](laptop-setup/pixel-agents/README.md).
 
 ## Laptop setup
 
