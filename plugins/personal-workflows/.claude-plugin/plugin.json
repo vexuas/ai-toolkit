@@ -1,5 +1,5 @@
 {
   "name": "personal-workflows",
   "version": "0.2.0",
-  "description": "Personal dev workflow: a plan-to-PR agent pipeline, PR reviews in my own voice, manual branch verification and worktree cleanup."
+  "description": "Personal dev workflow: a plan-to-PR agent pipeline, PR reviews in my own voice, splitting work between agents, manual branch verification and worktree cleanup."
 }
