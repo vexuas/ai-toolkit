@@ -56,6 +56,9 @@ class NameSessionTest(TempFolderTestCase):
         fake.write_text(FAKE_CLAUDE)
         fake.chmod(0o755)
         self.transcript = self.temp / "session.jsonl"
+        self.install_folder = self.temp / ".claude" / "session-names"
+        self.install_folder.mkdir(parents=True)
+        (self.install_folder / "ticket-prefixes.txt").write_text("demo\nSHOP\n")
         self.env = {
             "PATH": str(fake.parent) + os.pathsep + os.environ["PATH"],
             "HOME": str(self.temp),
@@ -181,25 +184,53 @@ class NameSessionTest(TempFolderTestCase):
                 self.env["FAKE_ANSWER"] = answer
                 self.assertEqual(self.run_and_read_title("the login is broken"), answer)
 
-    def test_gives_no_name_when_haiku_fails(self):
+    def read_last_error(self) -> str:
+        return (self.install_folder / "last-error.txt").read_text()
+
+    def test_saves_why_haiku_failed_without_the_message(self):
         self.env.update(FAKE_EXIT="1", FAKE_ANSWER="Not logged in")
         self.assertIsNone(self.run_and_read_title("the login is broken"))
+        self.assertIn("exit code 1: Not logged in", self.read_last_error())
+        self.assertNotIn("the login is broken", self.read_last_error())
+
+    def test_waits_when_there_is_no_task_yet(self):
+        self.env["FAKE_ANSWER"] = "NONE\n"
+        self.assertIsNone(self.run_and_read_title("hi"))
+
+    def test_uses_just_the_ticket_without_a_task(self):
+        self.env["FAKE_ANSWER"] = "None."
+        self.assertEqual(self.run_and_read_title("DEMO-12"), "[DEMO-12]")
+
+    def test_only_links_count_as_tickets_without_prefixes(self):
+        (self.install_folder / "ticket-prefixes.txt").unlink()
+        self.assertEqual(self.run_and_read_title("do DEMO-12"), "Fix the login")
+        link = "do https://linear.app/demo-team/issue/DEMO-12"
+        self.assertEqual(self.run_and_read_title(link), "[DEMO-12] Fix the login")
 
     def test_gives_no_name_when_claude_is_missing(self):
         self.env["PATH"] = str(self.temp / "nothing-here")
         self.assertIsNone(self.run_and_read_title("DEMO-12 the login is broken"))
+        self.assertIn("Couldn't find claude", self.read_last_error())
 
     def test_gives_no_name_when_haiku_is_too_slow(self):
         (self.temp / "bin" / "claude").write_text("#!/bin/sh\nexec sleep 30\n")
         command = [sys.executable, "-B", "-c", SHORT_TIMEOUT_RUN, str(SCRIPT)]
         self.assertEqual(self.run_hook(self.build_payload("the login is broken"), command), "")
+        self.assertIn("Haiku took longer than", self.read_last_error())
 
     def test_leaves_a_named_session_alone(self):
         self.assertIsNone(self.run_and_read_title("DEMO-12", session_title="my name"))
         self.assertFalse(self.was_claude_called())
 
-    def test_leaves_a_later_message_alone(self):
-        self.transcript.write_text(json.dumps(build_user_row("hi", origin={"kind": "human"})) + "\n")
+    def write_earlier_messages(self, count: int) -> None:
+        self.transcript.write_text((json.dumps(build_user_row("hi", origin={"kind": "human"})) + "\n") * count)
+
+    def test_tries_again_on_the_next_message(self):
+        self.write_earlier_messages(2)
+        self.assertEqual(self.run_and_read_title("the login is broken"), "Fix the login")
+
+    def test_stops_trying_after_the_third_message(self):
+        self.write_earlier_messages(3)
         self.assertIsNone(self.run_and_read_title("DEMO-12"))
         self.assertFalse(self.was_claude_called())
 
@@ -245,10 +276,11 @@ class NameSessionTest(TempFolderTestCase):
 
 class FindTicketTest(unittest.TestCase):
     def setUp(self):
-        self.find_ticket = load_script().find_ticket
+        script = load_script()
+        self.find_ticket = lambda message, branch: script.find_ticket(message, branch, {"DEMO"})
 
     def test_ignores_lookalikes_in_a_message(self):
-        message = "UTF-8, SHA-256, ISO-8601, RFC-3339, GPT-4, AES-128, SHA2-256, SHA3-512, CVE-2027-1234, demo-12, X-1, MY-DEMO-12"
+        message = "UTF-8, PR-12, STEP-1, CVE-2027-1234, demo-12, MY-DEMO-12"
         self.assertIsNone(self.find_ticket(message, ""))
 
     def test_finds_a_ticket_after_a_lookalike(self):
@@ -256,8 +288,7 @@ class FindTicketTest(unittest.TestCase):
 
     def test_ignores_lookalikes_in_a_branch(self):
         for branch in (
-            "release-2", "step-1/part-2", "phase-3", "fix/utf-8",
-            "fix-123", "hotfix-2", "bug-42", "issue-7", "pr-12", "test-1", "node-20", "react-18", "fix-demo-12", "main", "",
+            "release-2", "fix/utf-8", "python-3-upgrade", "feature/next-15", "sprint-12", "fix-demo-12", "main", "",
         ):
             with self.subTest(branch=branch):
                 self.assertIsNone(self.find_ticket("", branch))
@@ -273,9 +304,9 @@ class ApplyTest(TempFolderTestCase):
         self.installed_script = self.temp / ".claude" / "session-names" / "name-session.py"
         self.settings.parent.mkdir()
 
-    def apply(self, exit_code: int = 0) -> str:
+    def apply(self, *prefixes: str, exit_code: int = 0) -> str:
         result = subprocess.run(
-            ["bash", str(SETUP_DIR / "apply.sh")],
+            ["bash", str(SETUP_DIR / "apply.sh"), *prefixes],
             env={"HOME": str(self.temp), "PATH": os.environ["PATH"]},
             capture_output=True,
             text=True,
@@ -301,6 +332,13 @@ class ApplyTest(TempFolderTestCase):
         self.assertEqual((ours[0]["type"], ours[0]["timeout"]), ("command", 10))
         self.assertIn('/usr/bin/python3 "$HOME/.claude/session-names/name-session.py"', ours[0]["command"])
         self.assertEqual(self.installed_script.read_bytes(), SCRIPT.read_bytes())
+
+    def test_keeps_the_prefixes_when_run_again_without_any(self):
+        self.assertIn("No ticket prefixes yet", self.apply())
+        self.apply("DEMO", "SHOP")
+        self.assertNotIn("No ticket prefixes yet", self.apply())
+        prefixes = self.installed_script.parent / "ticket-prefixes.txt"
+        self.assertEqual(prefixes.read_text().split(), ["DEMO", "SHOP"])
 
     def test_works_on_a_new_laptop(self):
         shutil.rmtree(self.settings.parent)

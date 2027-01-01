@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # Adds the Claude Code hook that names a new session after its first message.
+# Pass your ticket prefixes to save them, like ./apply.sh DEMO SHOP
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 claude_settings="$HOME/.claude/settings.json"
 install_folder="$HOME/.claude/session-names"
 installed_script="$install_folder/name-session.py"
+prefixes="$install_folder/ticket-prefixes.txt"
 backup="$install_folder/backups/$(date +%Y%m%d-%H%M%S)-$$"
 
 fail() {
@@ -46,10 +48,13 @@ new_claude_settings="$(with_naming_hook)" || fail "Couldn't read $claude_setting
 
 back_up "$claude_settings" claude-settings.json
 back_up "$installed_script" name-session.py
+if (($#)); then back_up "$prefixes" ticket-prefixes.txt; fi
 
 mkdir -p "$install_folder"
 cp "$here/name-session.py" "$installed_script"
+if (($#)); then printf '%s\n' "$@" > "$prefixes"; fi
 printf '%s\n' "$new_claude_settings" > "$claude_settings"
 
 echo "Done. New Claude Code sessions get a name after your first message."
+if [[ ! -s "$prefixes" ]]; then echo "No ticket prefixes yet, so only Linear links count as tickets. Add yours with ./apply.sh DEMO SHOP"; fi
 show_backup
