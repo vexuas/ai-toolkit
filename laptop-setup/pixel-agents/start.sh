@@ -23,4 +23,8 @@ grep -qF -- "--cmux" "$cli" || fail "The office in $dir was built without --cmux
 
 [[ -x "${CMUX_TUI_CLI:-}" ]] || fail "This isn't a cmux terminal (CMUX_TUI_CLI isn't set). Run this from a terminal inside cmux."
 
-exec node "$cli" --port "$port" --no-terminal --cmux
+# The office would quietly reuse the one already running, old build and all.
+! lsof -nP -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1 ||
+  fail "Something is already using port $port, most likely an office that's still running. Stop that one first (Ctrl+C in its terminal), then start again."
+
+exec node "$cli" --port "$port" --no-terminal --cmux "$@"
