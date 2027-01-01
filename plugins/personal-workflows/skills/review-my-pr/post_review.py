@@ -42,36 +42,27 @@ THEIR_SIGN_OFF = "🤖"
 
 HEADER_RE = re.compile(r"^\t*(?:-\s*)?\*\*(\d+)\.\s*(.+?)\*\*\s*$")
 DRAFT_RE = re.compile(r"^\t*(?:-\s*)?\*\*Draft comment:\*\*\s*(.*)$")
-GOING_RE = re.compile(r"^\t*(?:-\s*)?\*\*What's going on:\*\*\s*(.*)$")
-CLEARED_RE = re.compile(r"^\t*(?:-\s*)?\*\*Checked & cleared:\*\*\s*(.*)$")
+CLEARED_RE = re.compile(r"^\t*(?:-\s*)?\*\*Checked & cleared:\*\*")
 DETAIL_RE = re.compile(r"^\t*(?:-\s*)?\*\*Findings in detail:\*\*")
 SECTION_HEADING_RE = re.compile(r"^\*\*[^*]+:\*\*")
-BULLET_RE = re.compile(r"^\s*- ")
 NONE_RE = re.compile(r"^\*\*Findings:\*\*\s*none", re.I | re.M)
 SECTION_AFTER_WHAT_CHANGED_RE = re.compile(r"^\*\*(?:Findings|Checked & cleared)")
 VERDICT_RE = re.compile(r"^verdict:[ \t]*(.*)$", re.M)
 FINDINGS_COUNT_RE = re.compile(r"^findings:[ \t]*(.*)$", re.M)
+BLOCKERS_COUNT_RE = re.compile(r"^blockers:[ \t]*(.*)$", re.M)
 
 
-def dedent_tabs(lines: list[str]) -> list[str]:
-    kept = [l for l in lines if l.strip()]
-    if not kept:
-        return []
-    depth = min(len(l) - len(l.lstrip("\t")) for l in kept)
-    out = []
-    for l in kept:
-        l = l[depth:]
-        if not l.lstrip("\t").startswith("- "):
-            l = l[: len(l) - len(l.lstrip("\t"))] + "- " + l.lstrip("\t")
-        out.append(l)
-    return out
+def read_stated_count(pattern: re.Pattern, md: str) -> int | None:
+    values = pattern.findall(md)
+    value = values[-1].strip() if values else ""
+    return int(value) if re.fullmatch(r"[0-9]+", value) else None
 
 
 def parse_review(md: str) -> dict:
     """Only this function knows the file shape set in references/reviewer-brief.md."""
     verdict = ""
-    counts = FINDINGS_COUNT_RE.findall(md)
-    count = counts[-1].strip() if counts else ""
+    stated_count = read_stated_count(FINDINGS_COUNT_RE, md)
+    stated_blockers = read_stated_count(BLOCKERS_COUNT_RE, md)
     verdict_lines = list(VERDICT_RE.finditer(md))
     if verdict_lines:
         md, verdict = md[:verdict_lines[-1].start()], verdict_lines[-1].group(1).strip()
@@ -80,12 +71,11 @@ def parse_review(md: str) -> dict:
     for m in re.finditer(r"<tr>\s*<td>\s*(\d+)\.\s*(.*?)\s*</td>\s*<td>\s*(.*?)\s*</td>\s*</tr>", md, re.S):
         row_numbers.append(int(m.group(1)))
         rows[int(m.group(1))] = {"title": m.group(2).strip(), "anchor": m.group(3).strip()}
-    out = {"scope": "", "main_comment": "", "is_main_comment_wrapped": False, "what_changed": [], "verdict": verdict,
-           "row_numbers": row_numbers,
-           "stated_count": int(count) if re.fullmatch(r"[0-9]+", count) else None,
-           "none": bool(NONE_RE.search(md)), "findings": [], "cleared": []}
+    out = {"main_comment": "", "is_main_comment_wrapped": False, "what_changed": [], "verdict": verdict,
+           "row_numbers": row_numbers, "stated_count": stated_count, "stated_blockers": stated_blockers,
+           "none": bool(NONE_RE.search(md)), "findings": []}
     section, cur = "head", None
-    is_in_main_comment, drafted = False, None
+    is_in_main_comment = False
     for l in md.split("\n"):
         if section == "changed":
             if not SECTION_AFTER_WHAT_CHANGED_RE.match(l):
@@ -98,9 +88,7 @@ def parse_review(md: str) -> dict:
                     is_in_main_comment = False
                 else:
                     out["is_main_comment_wrapped"] = True
-            if l.startswith("**Scope:**"):
-                out["scope"] = l[len("**Scope:**"):].strip()
-            elif l.startswith("**Main comment:**"):
+            if l.startswith("**Main comment:**"):
                 out["main_comment"] = l[len("**Main comment:**"):].strip()
                 is_in_main_comment = True
             elif l.startswith("**What changed:**"):
@@ -109,43 +97,28 @@ def parse_review(md: str) -> dict:
             elif DETAIL_RE.match(l):
                 section = "detail"
             elif CLEARED_RE.match(l):
-                section = "cleared"
+                break
             continue
-        if drafted and l.strip():
-            if not any(r.match(l) for r in (BULLET_RE, HEADER_RE, SECTION_HEADING_RE, CLEARED_RE)):
-                drafted["is_draft_wrapped"] = True
-                continue
-            drafted = None
         if CLEARED_RE.match(l):
-            section, cur = "cleared", None
+            break
+        if not l.strip():
             continue
-        if section == "detail":
-            h = HEADER_RE.match(l)
-            if h:
-                n = int(h.group(1))
-                row = rows.get(n, {})
-                cur = {"n": n, "title": row.get("title") or h.group(2).strip(),
-                       "anchor": row.get("anchor", ""), "draft": "", "is_draft_wrapped": False,
-                       "details": []}
-                out["findings"].append(cur)
-                continue
-            if cur is None or not l.strip():
-                continue
-            d = DRAFT_RE.match(l)
-            if d:
-                cur["draft"] = d.group(1).strip()
-                drafted = cur
-                continue
-            g = GOING_RE.match(l)
-            if g:
-                if g.group(1).strip():
-                    cur["details"].append("- " + g.group(1).strip())
-                continue
-            cur["details"].append(l)
-        elif section == "cleared" and l.strip():
-            out["cleared"].append(l.strip().lstrip("-").strip())
-    for f in out["findings"]:
-        f["details"] = dedent_tabs(f["details"])
+        h = HEADER_RE.match(l)
+        if h:
+            n = int(h.group(1))
+            row = rows.get(n, {})
+            cur = {"n": n, "title": row.get("title") or h.group(2).strip(),
+                   "anchor": row.get("anchor", ""), "draft": "", "is_draft_wrapped": False}
+            out["findings"].append(cur)
+            continue
+        if cur is None:
+            continue
+        d = DRAFT_RE.match(l)
+        if d and not cur["draft"]:
+            cur["draft"] = d.group(1).strip()
+        elif cur["draft"]:
+            # The draft is the last part of a finding, so anything after it is more of the draft.
+            cur["is_draft_wrapped"] = True
     out["what_changed"] = "\n".join(out["what_changed"]).strip()
     return out
 
@@ -337,6 +310,15 @@ def exit_if_unpostable(review: dict, is_own_pr: bool) -> None:
     undrafted = [str(f["n"]) for f in review["findings"] if not f["draft"]]
     if undrafted:
         sys.exit(f"No draft comment for finding {', '.join(undrafted)}, not posting")
+    blockers = sum(f["title"].startswith("🚫") for f in review["findings"])
+    if review["stated_blockers"] != blockers:
+        sys.exit(f'The "blockers:" trailer says {review["stated_blockers"]} but {blockers} findings are marked 🚫, '
+                 "not posting")
+    verdict = review["verdict"].lower()
+    if blockers and verdict in ("approve", "approve with a chat"):
+        sys.exit(f"The verdict is {review['verdict']} but there's a blocker, not posting")
+    if not parsed_count and verdict in ("needs changes", "blocked"):
+        sys.exit(f"The verdict is {review['verdict']} but there are no findings, not posting")
     if not is_own_pr:
         return
     if not review["what_changed"]:

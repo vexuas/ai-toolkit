@@ -72,7 +72,8 @@ def build_review(findings=FINDINGS, note=OWN_NOTE, changed=CHANGED, verdict="Nee
     else:
         parts.append("**Findings:** none.")
     parts.append("**Checked & cleared:**\n- The schedule is fine.")
-    parts.append("verdict: {}\nfindings: {}\nblockers: 1\ntldr: Needs changes.".format(verdict, len(findings)))
+    blockers = sum(title.startswith("🚫") for title, _, _ in findings)
+    parts.append("verdict: {}\nfindings: {}\nblockers: {}\ntldr: Needs changes.".format(verdict, len(findings), blockers))
     return "\n".join(parts) + "\n"
 
 
@@ -138,7 +139,8 @@ class PostReviewTest(unittest.TestCase):
         }
         for verdict, heading in headings.items():
             with self.subTest(verdict=verdict):
-                body = self.post(build_review(verdict=verdict), True)[0]["body"]
+                findings = FINDINGS[1:] if verdict.startswith("Approve") else FINDINGS
+                body = self.post(build_review(findings=findings, verdict=verdict), True)[0]["body"]
                 self.assertTrue(body.startswith("{}\n\n{}\n".format(heading, OWN_NOTE)))
 
     def test_own_pr_links_each_issue_to_its_line(self):
@@ -261,6 +263,28 @@ class PostReviewTest(unittest.TestCase):
         for draft, rest in ((SENT_TWICE_DRAFT, "\n\n\tA second paragraph."), (REMINDER_HOUR_DRAFT, "\nand it wraps.")):
             with self.subTest(rest=rest):
                 self.assert_refused(build_review().replace(draft, draft + rest), "draft comment.*one line")
+
+    def test_review_with_a_draft_comment_continued_below_is_refused(self):
+        rests = ("\n- first\n- second", "\n\t\t- first", "\n\n**Also:** one more thing.")
+        for rest in rests:
+            with self.subTest(rest=rest):
+                review = build_review().replace(SENT_TWICE_DRAFT, SENT_TWICE_DRAFT + rest)
+                self.assert_refused(review, "draft comment.*one line")
+
+    def test_review_whose_blockers_count_is_wrong_is_refused(self):
+        for line in ("", "blockers: one", "blockers: 0", "blockers: 2"):
+            with self.subTest(line=line):
+                self.assert_refused(build_review().replace("blockers: 1", line), "blockers")
+
+    def test_approval_over_a_blocker_is_refused(self):
+        for verdict in ("Approve", "Approve with a chat"):
+            with self.subTest(verdict=verdict):
+                self.assert_refused(build_review(verdict=verdict), "blocker")
+
+    def test_asking_for_changes_with_no_findings_is_refused(self):
+        for verdict in ("Needs changes", "Blocked"):
+            with self.subTest(verdict=verdict):
+                self.assert_refused(build_review(findings=[], verdict=verdict), "no findings")
 
     def test_network_error_with_422_in_the_url_is_not_retried(self):
         fake = FakeGh(True, post_error='Post "https://api.github.com/repos/vexuas/balcony-garden/pulls/422/reviews": EOF')

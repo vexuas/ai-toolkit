@@ -64,6 +64,8 @@ Drop anything that doesn't hold:
 - add a "Checked & cleared" bullet saying why
 - keep the numbers in the table and the detail blocks matching
 - fix the `findings:` and `blockers:` trailer lines
+- check the verdict still fits: no approval with a 🚫 finding left, and no "Needs changes" or
+  "Blocked" with no findings left
 - if none are left, replace the table and detail section with the line `**Findings:** none.`
 - if the main comment, TL;DR, `verdict:` or `tldr:` relied on it, fix those too
 

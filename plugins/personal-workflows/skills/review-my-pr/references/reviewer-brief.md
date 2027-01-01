@@ -33,6 +33,7 @@ This PR is <whose PR: "vexuas's own" or "someone else's">.
    **Findings in detail:** for each finding, numbered to match: a line `**N. short label**`, then a tab-indented `- **What's going on:**` bullet with nested sub-bullets (the mechanism, the code path, each `file.py:line` on its own sub-bullet, why it matters, what breaks; depth is welcome here and only here), then a tab-indented `- **Draft comment:**` bullet: the paste-ready PR comment in vexuas's voice. At most 3 sentences, on one line. Plain, warm, human wording, the way he would type it in a hurry: the point, the why, and the ask. At most ONE inline `code` identifier in the whole comment (the anchor already says where, so no paths or line numbers in it), never a code block. It must stand alone.
    **Checked & cleared:** at most 5 one-line bullets of non-issues you verified (plus any retractions from the previous round).
    If there are no findings, replace the table and the detail section with the single line `**Findings:** none.`
+   The verdict has to fit the findings: with a 🚫 finding it is Needs changes or Blocked, and those two need at least one finding that says why. The Draft comment is the last part of each finding, nothing goes under it.
    Then end the file with exactly four trailer lines, nothing after them:
    verdict: <Approve | Approve with a chat | Needs changes | Blocked>
    findings: <number of rows in the table>
