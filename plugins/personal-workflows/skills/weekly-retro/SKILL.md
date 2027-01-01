@@ -84,6 +84,9 @@ Pick the first fix that would work:
 | 3 | A skill or agent edit | that plugin's source repo, never `~/.claude/plugins/` (updates overwrite it) |
 | 4 | A rule | one project: its `CLAUDE.md`, plus `AGENTS.md` if Codex works there. Every project: `~/.claude/CLAUDE.md` and `laptop-setup/CLAUDE.md` in ai-toolkit, same text in both |
 
+A repo marked `(folder gone)` is often a deleted worktree of one we already have, so it doesn't
+count as another project when choosing between a rule for one project and one for every project.
+
 Before suggesting a rule, look for one that already says it, including in
 `~/.claude/projects/*/memory/`. If there is one and it still gets missed, move up the table. Keep
 a `CLAUDE.md` under 200 lines.

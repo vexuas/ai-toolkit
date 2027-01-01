@@ -251,6 +251,9 @@ def collect(projects_dir: Path, since: datetime, skip_sessions: list) -> Totals:
 def find_repo_name(cwd: str) -> str:
     if not cwd:
         return "unknown"
+    if not Path(cwd).is_dir():
+        # Often a deleted worktree, and git can no longer say which repo it belonged to.
+        return "{} (folder gone)".format(Path(cwd).name)
     try:
         result = subprocess.run(
             ["git", "-C", cwd, "rev-parse", "--path-format=absolute", "--git-common-dir"],

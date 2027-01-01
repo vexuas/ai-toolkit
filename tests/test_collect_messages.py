@@ -256,6 +256,17 @@ class CollectMessagesTest(unittest.TestCase):
         self.write_session("one", old, replied({"type": "text", "text": "still going"}))
         self.assertIn("WARNING", self.collect())
 
+    def test_marks_a_session_whose_folder_is_gone(self):
+        self.write_session("one", typed("a", "from a removed worktree", cwd=str(self.home / "old-worktree")))
+        self.assertIn("| old-worktree (folder gone) |", self.collected())
+
+    def test_shows_the_repo_name_for_a_folder_that_still_exists(self):
+        repo = self.home / "demo-repo"
+        (repo / "src").mkdir(parents=True)
+        subprocess.run(["git", "init", "-q", str(repo)], check=True)
+        self.write_session("one", typed("a", "from a live repo", cwd=str(repo / "src")))
+        self.assertIn("| demo-repo |", self.collected())
+
 
 if __name__ == "__main__":
     unittest.main()
