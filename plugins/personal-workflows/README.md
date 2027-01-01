@@ -25,4 +25,21 @@ We end up giving the same corrections in different sessions, so `weekly-retro` l
 - It has to be a local task ("Only on this computer", or "Local"), since cloud ones can't see this laptop's transcripts.
 - Open that run's session to say yes or no to what it suggests.
 
-**Needs:** `gh` signed in, and lint, type-check and test commands listed in each project's `CLAUDE.md`. `design-implementer` also needs the Figma connector.
+**Guardrails:** some things I never want Claude doing for me, even with permission prompts off. So in every project, the plugin blocks:
+
+- pushing to `main`, `master`, `develop` or the repo's default branch
+- merging a PR
+- switching a PR between draft and ready
+- submitting a PR review
+
+You can still do all of those yourself. It reads the command before it runs, so it catches mistakes, but it isn't a security wall.
+
+Working straight on main in some repo? Turn the blocks off there by running this yourself (Claude isn't allowed to):
+
+```bash
+git config personal-workflows.allowRiskyActions true
+```
+
+To turn them back on, run `git config --unset personal-workflows.allowRiskyActions`.
+
+**Needs:** `python3`, `gh` signed in, and lint, type-check and test commands listed in each project's `CLAUDE.md`. `design-implementer` also needs the Figma connector.
