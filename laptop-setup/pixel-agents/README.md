@@ -6,7 +6,7 @@ I run it from [my fork](https://github.com/vexuas/pixel-agents), which adds four
 
 - Each character is named after its session title.
 - Subagents keep their task name over their head.
-- Subagents spread out in their session's room, so the names don't cover each other.
+- Subagents sit at a free computer in their session's room, spread out so the names don't cover each other.
 - With `--cmux`, waiting and finished follow what cmux says, so the "..." bubble goes once I've answered.
 
 The office code all lives in the fork. This folder is only the setup.
@@ -65,10 +65,11 @@ I usually have a few sessions going at once, so `office-layout.json` gives each 
 
 How it fills up:
 
-- A new session goes for a free desk with a computer, and every room has exactly one. If we edit the layout, keep it that way or two sessions can end up sharing a room.
+- A new session takes the desk at the top of a free room.
 - Which room a session gets is random.
-- Subagents stand around their session's desk, in the same room.
-- From the sixth session on, they sit in the lounge.
+- Its subagents take the six computers below it. If there are more than six, the rest stand.
+- From the sixth session on, they sit in the lounge. There are no computers there, so their subagents stand.
+- If we edit the layout, keep the subagent chairs in the "Team seats" area and the top desk out of it. That's what stops two sessions from sharing a room.
 
 All six rooms fit at normal zoom when the dock is about 800 wide and 1,000 tall. Anything smaller, we zoom out.
 
