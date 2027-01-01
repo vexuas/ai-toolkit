@@ -208,6 +208,13 @@ def check_build() -> str:
     return "{} files match the plugin folder".format(len(source))
 
 
+def check_tests() -> str:
+    result = run_command([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"])
+    if result.returncode != 0:
+        raise CheckFailed(result.stderr.strip())
+    return "the tests pass"
+
+
 def find_init_message(output: str) -> dict:
     for line in output.splitlines():
         try:
@@ -242,13 +249,6 @@ def check_install() -> str:
     if problems:
         raise CheckFailed("\n".join(problems))
     return "installed with {} skills and {} agents".format(len(skills), len(agents))
-
-
-def check_tests() -> str:
-    result = run_command([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"])
-    if result.returncode != 0:
-        raise CheckFailed(result.stderr.strip())
-    return "the tests pass"
 
 
 CHECKS = (

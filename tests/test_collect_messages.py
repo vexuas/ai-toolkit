@@ -200,7 +200,8 @@ class CollectMessagesTest(unittest.TestCase):
         self.write_session("retro", typed("c", "this retro"))
         collected = self.collected("--skip-session", "old-retro", "--skip-session", "retro")
         self.assertIn("from an earlier session", collected)
-        self.assertNotIn("retro\n", collected)
+        self.assertNotIn("last retro", collected)
+        self.assertNotIn("this retro", collected)
 
     def test_fails_when_there_are_no_transcript_files(self):
         self.assertIn("no transcript files", self.collect(exit_code=1))

@@ -25,7 +25,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/collect_messages.py" --skip-session "${CLAU
   retros don't read as new corrections.
 - Add `--since <last_run>` when there is a `last_run`. Without it the script looks back 7 days.
 - On any exit code other than 0, show the error and stop. Don't read `this-week.md` (it may be an
-  old one), find nothing and leave the ledger alone. "We couldn't read it" is not "nothing happened".
+  old one) and leave the ledger alone. "We couldn't read it" is not "nothing happened".
 - Pass on any warning.
 - If `last_run` is over 30 days ago, say older transcripts are probably gone.
 
