@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PLUGIN_DIR = ROOT / "plugins" / "personal-workflows"
 OUTPUT = ROOT / "dist" / "personal-workflows.plugin"
-SKIPPED_NAMES = {".DS_Store", "__pycache__"}
+SKIPPED_NAMES = {".DS_Store", "__pycache__", "evals"}
 FIXED_TIME = (1980, 1, 1, 0, 0, 0)
 FIXED_MODE = 0o100644
 

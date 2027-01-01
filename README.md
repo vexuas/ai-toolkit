@@ -54,7 +54,8 @@ Then restart Claude Code. Auto-update is off by default, you can turn it on in `
 1. Edit it.
 2. Bump `version` in `plugins/personal-workflows/.claude-plugin/plugin.json`. Without it, machines keep the old copy.
 3. Run `python3 scripts/check.py`.
-4. Push.
+4. If you changed `swarm-composer`, run its example tasks too, CI doesn't. This uses real tokens: `claude plugin eval ./plugins/personal-workflows --ablation none --model opus --judge-model sonnet --no-publish`
+5. Push.
 
 ## Refresh the claude.ai copy
 

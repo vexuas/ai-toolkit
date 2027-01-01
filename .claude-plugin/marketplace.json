@@ -6,7 +6,7 @@
     {
       "name": "personal-workflows",
       "source": "./plugins/personal-workflows",
-      "description": "Plan-to-PR agents, PR reviews, manual branch checks and worktree cleanup."
+      "description": "Plan-to-PR agents, PR reviews, splitting work between agents, manual branch checks and worktree cleanup."
     }
   ]
 }
