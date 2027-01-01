@@ -44,15 +44,37 @@ The `2>&1 | cat` on every `gh` command forces non-interactive mode and prevents 
 
 ## PR Description Quality
 
-- **Title:** imperative mood, under 72 characters, describes the user-facing change. Include the ticket if provided: `feat: add usage stats endpoint [ABC-123]`
-- **Body:** one `## Summary` section, nothing else:
-  - one sentence on why the PR exists
-  - three or four short bullets on what it does
-  - one line of caveats (out-of-scope items or known limitations), if there are any
-  - one line of checks, naming only the ones that were actually run
+Write it like we're explaining the change to someone who hasn't seen the ticket, and keep it short.
+
+- **Title:** imperative mood, under 72 characters, describes the user-facing change, with a capital after the prefix. Include the ticket if provided: `feat: Add usage stats endpoint - ABC-123`
+- **Summary:** up to three short paragraphs under `## Summary`, and one is enough for a small change. Start with a bit of background, then the problem, then what this PR changes. Each sentence should lead into the next.
+- **Background:** take it from `Task.md`, the ticket or what the user told you. If there isn't any, start with the problem. Never make up a story or an opinion.
+- **Bullets or a table:** only where they make the details easier to scan. Write full sentences and don't start them all the same way.
+- **Good to know:** anything the reviewer should watch out for goes under a `## Good to know` heading, like limits, risks or work left for later. Leave the heading out if there's nothing to say.
+- **Testing:** no list of checks. Mention testing only when it helps the reviewer, like something we couldn't test, and never claim a check that was not run.
 - **Ticket:** if provided, end with `Closes ABC-123` or `Relates to ABC-123` (`Closes #123` for a GitHub issue).
-- **Tone:** casual, direct, plain language. No em dashes. Don't narrate how the change came to be.
+- **Tone:** casual, direct, plain language. "We" is fine, just not in every line. No em dashes. Don't narrate how the change came to be (what led us to need it is fine).
 - If the repo has `.github/pull_request_template.md`, read it and follow its format exactly instead.
+
+Here's a made-up example. Follow how it flows, don't copy its phrases:
+
+```markdown
+## Summary
+
+Most people open a recipe in the kitchen, which is often where the wifi is worst. The page needs a connection every time, so if it drops halfway through cooking, the recipe goes with it.
+
+To fix that, opening a recipe now saves a copy on the phone. The copy loads when there's no connection, and updates itself the next time there is one.
+
+- **Only the last 50 are kept.** After that, the oldest one makes room for the new one.
+- **Photos are saved smaller.** They still look fine on a phone and take up far less space.
+
+## Good to know
+
+- Shopping lists still need a connection.
+- I couldn't try this on an older Android phone, so that's the one to check before merging.
+
+Relates to ABC-123
+```
 
 ## Rules
 
