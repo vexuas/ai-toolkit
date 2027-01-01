@@ -67,6 +67,7 @@ Then restart Claude Code. Auto-update is off by default, you can turn it on in `
    - `reviewer` and `planner`: `claude plugin eval ./plugins/personal-workflows --tag agents --ablation none --model sonnet --judge-model sonnet --no-publish --scaffold --allow-tools Bash Write Edit`
    - For just one of them, use `--tag reviewer` or `--tag planner`.
    - 1.00 means every check passed. If a score drops after your change, open the report it prints to see which check failed.
+   - On a Mac with Apple's `git`, you'll see git errors in the report, since it can't start in the sandbox. Our agents pass without it, so it's probably not why a score dropped.
    - On Linux, install `bubblewrap` and `socat` first, or the `reviewer` and `planner` examples can't run.
 5. Push.
 
