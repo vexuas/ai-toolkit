@@ -40,7 +40,13 @@ Cloned the fork somewhere else? Put `PIXEL_AGENTS_DIR=/path/to/it` in front.
 
 It prints a link. **That link has an access token in it**, so don't share it, screenshot it or commit it. Without the token the page is view only. The token stays the same between starts.
 
-The office stops when we close that terminal.
+If the link ever gets out, stop the office and start it with a new token. The old link stops working, so open the new one it prints:
+
+```bash
+laptop-setup/pixel-agents/start.sh --rotate-token
+```
+
+The office stops when we close that terminal. Only one can run at a time, so the script tells us if there's one up already.
 
 ## Dock it
 
@@ -73,17 +79,9 @@ How it fills up:
 
 All six rooms fit at normal zoom when the dock is about 800 wide and 1,000 tall. Anything smaller, we zoom out.
 
-## Pull upstream updates
+## Update it
 
-```bash
-cd ~/Projects/pixel-agents
-git fetch upstream
-git merge upstream/main
-npm install
-npm run build
-```
-
-Then restart the office.
+The steps are in [the fork's README](https://github.com/vexuas/pixel-agents#update-it), both for the original's updates and for getting our own changes onto another laptop. Stop the office and start it again after.
 
 ## What it doesn't do
 
