@@ -244,12 +244,20 @@ def check_install() -> str:
     return "installed with {} skills and {} agents".format(len(skills), len(agents))
 
 
+def check_tests() -> str:
+    result = run_command([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"])
+    if result.returncode != 0:
+        raise CheckFailed(result.stderr.strip())
+    return "the tests pass"
+
+
 CHECKS = (
     ("validate", check_validate),
     ("descriptions", check_descriptions),
     ("one version", check_one_version),
     ("version bump", check_version_bump),
     ("build", check_build),
+    ("tests", check_tests),
     ("install", check_install),
 )
 
