@@ -19,4 +19,10 @@ My development workflow as a Claude Code plugin.
 
 We end up giving the same corrections in different sessions, so `weekly-retro` looks back for them. It reads the local Claude Code transcripts, so it only works on the laptop, and what it keeps stays in `~/.claude/weekly-retro/`.
 
+**Running it weekly:** run it by hand the first few times, so we can see whether it's worth having. Once it's useful:
+
+- In the Claude desktop app, open the Code tab, go to Scheduled (it may say Routines) and make a weekly task with the prompt `/weekly-retro`.
+- It has to be a local task ("Only on this computer", or "Local"), since cloud ones can't see this laptop's transcripts.
+- Open that run's session to say yes or no to what it suggests.
+
 **Needs:** `gh` signed in, and lint, type-check and test commands listed in each project's `CLAUDE.md`. `design-implementer` also needs the Figma connector.
