@@ -161,43 +161,54 @@ def is_metadata_only(rows: list, unreadable: int) -> bool:
     )
 
 
-def read_session(session_id: str, rows: list, unreadable: int, since: datetime, seen: set) -> Session:
-    session = Session(session_id)
-    entrypoints = {row["entrypoint"] for row in rows if row.get("entrypoint")}
-    session.is_automated = entrypoints == {"sdk-cli"}
-    moments = [parse_timestamp(row.get("timestamp")) for row in rows]
-    session.is_dated = any(moments)
-    session.has_content = bool(rows or unreadable)
-    if session.is_dated:
-        session.is_in_window = any(moment and moment >= since for moment in moments)
+def describe_session(session_id: str, rows: list, moments: list, unreadable: int, since: datetime) -> Session:
+    is_dated = any(moments)
+    has_content = bool(rows or unreadable)
+    if is_dated:
+        is_in_window = any(moment and moment >= since for moment in moments)
     else:
         # A file we cannot date may be a format change, which must not look like a quiet week.
-        session.is_in_window = session.has_content and not is_metadata_only(rows, unreadable)
+        is_in_window = has_content and not is_metadata_only(rows, unreadable)
+    return Session(
+        session_id,
+        is_automated={row["entrypoint"] for row in rows if row.get("entrypoint")} == {"sdk-cli"},
+        is_dated=is_dated,
+        has_content=has_content,
+        is_in_window=is_in_window,
+        versions={str(row["version"]) for row in rows if row.get("version")},
+    )
+
+
+def find_tool_calls(row: dict) -> dict:
+    return {block.get("id"): block for block in read_blocks(row) if block.get("type") == "tool_use"}
+
+
+def find_last_reply(row: dict) -> str:
+    replies = [block.get("text", "") for block in read_blocks(row) if block.get("type") == "text"]
+    return next((squash(reply)[-BEFORE_LIMIT:] for reply in reversed(replies) if reply.strip()), "")
+
+
+def read_session(session_id: str, rows: list, unreadable: int, since: datetime, seen: set) -> Session:
+    moments = [parse_timestamp(row.get("timestamp")) for row in rows]
+    session = describe_session(session_id, rows, moments, unreadable, since)
     tool_calls, said_before = {}, ""
     for row, moment in zip(rows, moments):
-        if row.get("version"):
-            session.versions.add(str(row["version"]))
         if row.get("isSidechain") or row.get("isMeta") or row.get("isCompactSummary"):
             continue
         if row.get("type") == "assistant":
-            for block in read_blocks(row):
-                if block.get("type") == "tool_use":
-                    tool_calls[block.get("id")] = block
-                elif block.get("type") == "text" and block.get("text", "").strip():
-                    said_before = squash(block["text"])[-BEFORE_LIMIT:]
+            tool_calls.update(find_tool_calls(row))
+            said_before = find_last_reply(row) or said_before
             continue
         human = find_human_text(row)
         if human and human[1].strip() and moment:
             session.has_human_message = True
-        found = [(human[0], clean(human[1]))] if human else []
-        found += [("refused", refusal) for refusal in find_refusals(row, tool_calls)]
-        if not moment or moment < since:
-            continue
         uuid = row.get("uuid")
-        if uuid in seen:
+        if not moment or moment < since or uuid in seen:
             continue
         if uuid:
             seen.add(uuid)
+        found = [(human[0], clean(human[1]))] if human else []
+        found += [("refused", refusal) for refusal in find_refusals(row, tool_calls)]
         session.messages += [
             Message(moment, kind, text, said_before, row.get("cwd") or "") for kind, text in found if text
         ]
