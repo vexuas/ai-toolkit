@@ -208,6 +208,13 @@ def check_build() -> str:
     return "{} files match the plugin folder".format(len(source))
 
 
+def check_tests() -> str:
+    result = run_command([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"])
+    if result.returncode != 0:
+        raise CheckFailed(result.stderr.strip())
+    return "the tests pass"
+
+
 def find_init_message(output: str) -> dict:
     for line in output.splitlines():
         try:
@@ -250,6 +257,7 @@ CHECKS = (
     ("one version", check_one_version),
     ("version bump", check_version_bump),
     ("build", check_build),
+    ("tests", check_tests),
     ("install", check_install),
 )
 

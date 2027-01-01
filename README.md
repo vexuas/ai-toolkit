@@ -12,6 +12,7 @@ What's in the top folders:
 - `plugins/`: the plugin itself
 - `reference/`: old scheduled task prompts
 - `scripts/`: build and check scripts
+- `tests/`: tests for the plugin's scripts
 
 ## Install
 

@@ -44,8 +44,11 @@ You are the PR Resolver agent for this repository. You batch-process PR review c
 
 Once all comments are resolved, changes are committed, and pushed:
 
-1. **Delete Task.md** from the workspace root — it has served its purpose. The PR and commit history are now the source of truth.
-   - `rm Task.md` (it is git-ignored, so no commit is needed)
+1. **Move Task.md** out of the workspace root. The PR and commit history are now the source of truth, but the lessons in it are worth keeping. It is git-ignored, so no commit is needed.
+
+```bash
+mkdir -p ~/.claude/weekly-retro/notes && mv Task.md ~/.claude/weekly-retro/notes/"$(date +%F-%H%M%S)-$(basename "$PWD")-$(git branch --show-current | tr / -)".md
+```
 
 ## Rules
 

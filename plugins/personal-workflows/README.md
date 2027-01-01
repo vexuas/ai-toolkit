@@ -15,5 +15,14 @@ My development workflow as a Claude Code plugin.
 | `verify-branch-locally` | Get hand-runnable steps that prove a branch works |
 | `worktree-cleanup` | Find stale worktrees and branches, delete only what I approve |
 | `swarm-composer` | Decide between one agent and several, with a brief for each, and launch only on my go |
+| `weekly-retro` | Find the corrections I keep giving and fix them for good, changing only what I approve |
+
+We end up giving the same corrections in different sessions, so `weekly-retro` looks back for them. It reads the local Claude Code transcripts, so it only works on the laptop, and what it keeps stays in `~/.claude/weekly-retro/`.
+
+**Running it weekly:** run it by hand the first few times, so we can see whether it's worth having. Once it's useful:
+
+- In the Claude desktop app, open the Code tab, go to Scheduled (it may say Routines) and make a weekly task with the prompt `/weekly-retro`.
+- It has to be a local task ("Only on this computer", or "Local"), since cloud ones can't see this laptop's transcripts.
+- Open that run's session to say yes or no to what it suggests.
 
 **Needs:** `gh` signed in, and lint, type-check and test commands listed in each project's `CLAUDE.md`. `design-implementer` also needs the Figma connector.
