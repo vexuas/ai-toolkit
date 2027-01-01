@@ -34,6 +34,14 @@ Set `REPO_ROOT` to the PR's local checkout (`git rev-parse --show-toplevel`).
   If not, stop and say what you saw.
 
 ## 2. Review
+**Already have a review he's read in this chat?** When he asks to post it, don't start a new one:
+- Write those findings to the out file below, in the format from the brief. Keep his edits, leave
+  out what he dropped, and add nothing new.
+- If the PR's head moved since that review, tell him and ask before going on.
+- Then go straight to step 4. If a finding looks wrong by now, ask him instead of changing it.
+
+Otherwise:
+
 Start ONE fresh general-purpose subagent with the brief in
 `${CLAUDE_SKILL_DIR}/references/reviewer-brief.md`, word for word, placeholders
 filled in:

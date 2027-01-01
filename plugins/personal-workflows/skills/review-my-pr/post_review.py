@@ -315,16 +315,14 @@ def exit_if_unpostable(review: dict, is_own_pr: bool) -> None:
         sys.exit(f'The "blockers:" trailer says {review["stated_blockers"]} but {blockers} findings are marked 🚫, '
                  "not posting")
     verdict = review["verdict"].lower()
+    if verdict not in VERDICT_HEADINGS:
+        sys.exit(f"Unknown verdict {review['verdict']!r} in the review trailer, not posting")
     if blockers and verdict in ("approve", "approve with a chat"):
         sys.exit(f"The verdict is {review['verdict']} but there's a blocker, not posting")
     if not parsed_count and verdict in ("needs changes", "blocked"):
         sys.exit(f"The verdict is {review['verdict']} but there are no findings, not posting")
-    if not is_own_pr:
-        return
-    if not review["what_changed"]:
+    if is_own_pr and not review["what_changed"]:
         sys.exit('The review has no "**What changed:**" block, not posting')
-    if review["verdict"].lower() not in VERDICT_HEADINGS:
-        sys.exit(f"Unknown verdict {review['verdict']!r} in the review trailer, not posting")
 
 
 def github_plan(review_md: str, diff_text: str, repo: str, number: int, sha: str, is_own_pr: bool) -> dict:
@@ -339,7 +337,9 @@ def github_plan(review_md: str, diff_text: str, repo: str, number: int, sha: str
             return build_own_pr_body(review, body_findings, files, repo, number, sha)
         return build_their_pr_body(review, body_findings, files, repo, sha)
 
-    comments = [{"path": f["diff_anchor"][0], "line": f["diff_anchor"][1], "side": "RIGHT", "body": f["draft"]}
+    # These go public straight away, and someone can open one without seeing the main comment.
+    sign_off = " 🤖" if is_own_pr else ""
+    comments = [{"path": f["diff_anchor"][0], "line": f["diff_anchor"][1], "side": "RIGHT", "body": f["draft"] + sign_off}
                 for f in findings if f["diff_anchor"]]
     return {"body": build_body(findings), "comments": comments,
             "unanchored": [f["title"] for f in findings if not f["diff_anchor"]],

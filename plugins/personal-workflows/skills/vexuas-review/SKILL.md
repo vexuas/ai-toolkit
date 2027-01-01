@@ -145,5 +145,5 @@ shape, which is the part vexuas reads hardest on a frontend PR.
 ## 8. Next step
 - Offer to turn the findings into **drop-in PR comments in vexuas's voice**.
 - Do **NOT** post anything to GitHub unless the user explicitly says to. If they want it
-  on GitHub, use `review-my-pr`, which publishes on their own PRs and leaves a pending
-  review on anyone else's.
+  on GitHub, use `review-my-pr` to post the findings from this chat, not to review again. It
+  publishes on their own PRs and leaves a pending review on anyone else's.

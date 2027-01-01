@@ -25,7 +25,7 @@ REMINDER_HOUR_DRAFT = "nit: let's keep the reminder hour in one place, so the tw
 CLEANUP_DRAFT = "OOC, does anything tidy up last year's reminders? The table will keep growing otherwise."
 
 OWN_NOTE = "The daily reminder works, though a failed send can go out twice."
-THEIR_NOTE = "Good stuff! Search feels quick. I'd just like the typo case sorted first, have a look below"
+THEIR_NOTE = "LGTM! Couple of questions below, mainly on the typo case"
 
 FINDINGS = [
     ("🚫 Reminders can go out twice", "garden/reminders.py:2", SENT_TWICE_DRAFT),
@@ -202,9 +202,12 @@ class PostReviewTest(unittest.TestCase):
         self.assertEqual((printed["format"], printed["on_post"]), ("someone else's PR", "leave pending"))
         self.assertEqual(fake.posts, [])
 
-    def test_inline_comments_are_the_draft_comments_word_for_word(self):
-        comments = self.post(build_review(), True)[0]["comments"]
-        self.assertEqual([c["body"] for c in comments], [SENT_TWICE_DRAFT, TIMEZONE_DRAFT, REMINDER_HOUR_DRAFT])
+    def test_inline_comments_are_the_drafts_and_only_signed_on_your_own_pr(self):
+        drafts = [SENT_TWICE_DRAFT, TIMEZONE_DRAFT, REMINDER_HOUR_DRAFT]
+        for is_own_pr, sign_off in ((True, " 🤖"), (False, "")):
+            with self.subTest(is_own_pr=is_own_pr):
+                comments = self.post(build_review(), is_own_pr)[0]["comments"]
+                self.assertEqual([c["body"] for c in comments], [draft + sign_off for draft in drafts])
 
     def test_someone_elses_pr_is_never_posted_with_an_event(self):
         # Anything but a real true from GitHub counts as someone else's.
@@ -237,8 +240,8 @@ class PostReviewTest(unittest.TestCase):
     def test_own_pr_review_with_no_what_changed_is_refused(self):
         self.assert_refused(build_review(changed=""), "What changed", viewers=(True,))
 
-    def test_own_pr_review_with_an_unknown_verdict_is_refused(self):
-        self.assert_refused(build_review(verdict="Looks fine"), "verdict", viewers=(True,))
+    def test_review_with_an_unknown_verdict_is_refused(self):
+        self.assert_refused(build_review(verdict="Looks fine"), "verdict")
 
     def test_review_whose_table_and_detail_numbers_differ_is_refused(self):
         review = build_review(findings=FINDINGS[:2])
