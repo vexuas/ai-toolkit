@@ -107,18 +107,18 @@ class NameSessionTest(TempFolderTestCase):
 
     def test_takes_the_ticket_from_a_linear_link(self):
         message = "look at https://linear.app/demo-team/issue/demo-12/fix-login please"
-        self.assertEqual(self.run_and_read_title(message), "DEMO-12 fix the login")
+        self.assertEqual(self.run_and_read_title(message), "[DEMO-12] Fix the login")
 
     def test_takes_the_ticket_from_a_lower_case_branch(self):
         repo = self.make_repo("feature/demo-34-fix-login")
-        self.assertEqual(self.run_and_read_title("the login is broken", cwd=repo), "DEMO-34 fix the login")
+        self.assertEqual(self.run_and_read_title("the login is broken", cwd=repo), "[DEMO-34] Fix the login")
 
     def test_prefers_the_message_over_the_branch(self):
         repo = self.make_repo("feature/demo-34-fix-login")
-        self.assertEqual(self.run_and_read_title("do DEMO-12", cwd=repo), "DEMO-12 fix the login")
+        self.assertEqual(self.run_and_read_title("do DEMO-12", cwd=repo), "[DEMO-12] Fix the login")
 
     def test_uses_just_the_words_without_a_ticket(self):
-        self.assertEqual(self.run_and_read_title("the login is broken"), "fix the login")
+        self.assertEqual(self.run_and_read_title("the login is broken"), "Fix the login")
 
     def test_sends_only_the_start_of_a_long_message(self):
         self.run_and_read_title("a" * 1999 + "yz")
@@ -141,13 +141,13 @@ class NameSessionTest(TempFolderTestCase):
 
     def test_tidies_what_haiku_says(self):
         answers = {
-            '"Fix the login."': "DEMO-12 Fix the login",
-            "fix-login-mobile-bug": "DEMO-12 fix login mobile bug",
-            "DEMO-12: fix the login": "DEMO-12 fix the login",
-            "demo-12-fix-login": "DEMO-12 fix login",
-            "fix the sign-in page": "DEMO-12 fix the sign-in page",
-            "**Fix login**": "DEMO-12 Fix login",
-            "**Fix login**.": "DEMO-12 Fix login",
+            '"Fix the login."': "[DEMO-12] Fix the login",
+            "fix-login-mobile-bug": "[DEMO-12] Fix login mobile bug",
+            "DEMO-12: fix the login": "[DEMO-12] Fix the login",
+            "demo-12-fix-login": "[DEMO-12] Fix login",
+            "fix the sign-in page": "[DEMO-12] Fix the sign-in page",
+            "**Fix login**": "[DEMO-12] Fix login",
+            "**Fix login**.": "[DEMO-12] Fix login",
         }
         for answer, expected in answers.items():
             with self.subTest(answer=answer):
@@ -220,7 +220,7 @@ class NameSessionTest(TempFolderTestCase):
             {"type": "assistant", "message": {"role": "assistant", "content": []}},
         ]
         self.transcript.write_text("".join(json.dumps(row) + "\n" for row in rows) + "not json\n[1]\n")
-        self.assertEqual(self.run_and_read_title("the login is broken"), "fix the login")
+        self.assertEqual(self.run_and_read_title("the login is broken"), "Fix the login")
 
     def test_lets_the_message_through_on_odd_input(self):
         inputs = {
@@ -240,7 +240,7 @@ class NameSessionTest(TempFolderTestCase):
                 self.assertEqual(self.run_hook(stdin), "")
 
     def test_names_the_session_when_the_folder_is_gone(self):
-        self.assertEqual(self.run_and_read_title("DEMO-12", cwd=str(self.temp / "gone")), "DEMO-12 fix the login")
+        self.assertEqual(self.run_and_read_title("DEMO-12", cwd=str(self.temp / "gone")), "[DEMO-12] Fix the login")
 
 
 class FindTicketTest(unittest.TestCase):

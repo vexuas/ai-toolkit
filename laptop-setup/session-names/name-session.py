@@ -120,7 +120,11 @@ def resolve_title(hook_input: dict) -> Optional[str]:
     words = tidy_answer(ask_haiku(message), ticket)
     if not words:
         return None
-    return "{} {}".format(ticket, words) if ticket else words
+    first_word = words.split()[0]
+    # Names like iOS and i18n keep their own casing.
+    if first_word.isalpha() and first_word.islower():
+        words = words[0].upper() + words[1:]
+    return "[{}] {}".format(ticket, words) if ticket else words
 
 
 def main() -> None:

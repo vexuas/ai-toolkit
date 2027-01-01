@@ -1,6 +1,6 @@
 # Automatic session names
 
-Claude's own session names can be hard to read, and cmux and the pixel office both show them. They're fine when I mention a ticket, but otherwise I get things like "Python sleep command". This names a new session after its first message, with the ticket and a few words about the task, like "DEMO-12 fix login".
+Claude's own session names can be hard to read, and cmux and the pixel office both show them. They're fine when I mention a ticket, but otherwise I get things like "Python sleep command". This names a new session after its first message, with the ticket and a few words about the task, like "[DEMO-12] Fix login".
 
 ## Setup
 
