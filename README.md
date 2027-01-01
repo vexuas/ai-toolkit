@@ -62,7 +62,12 @@ Then restart Claude Code. Auto-update is off by default, you can turn it on in `
 1. Edit it.
 2. Bump `version` in `plugins/personal-workflows/.claude-plugin/plugin.json`. Without it, machines keep the old copy.
 3. Run `python3 scripts/check.py`.
-4. If you changed `swarm-composer`, run its example tasks too, CI doesn't. This uses real tokens: `claude plugin eval ./plugins/personal-workflows --ablation none --model opus --judge-model sonnet --no-publish`
+4. Changed `swarm-composer`, `reviewer` or `planner`? Run their examples too, CI doesn't. These use real tokens.
+   - `swarm-composer`: `claude plugin eval ./plugins/personal-workflows --tag swarm-composer --ablation none --model opus --judge-model sonnet --no-publish`
+   - `reviewer` and `planner`: `claude plugin eval ./plugins/personal-workflows --tag agents --ablation none --model sonnet --judge-model sonnet --no-publish --scaffold --allow-tools Bash Write Edit`
+   - For just one of them, use `--tag reviewer` or `--tag planner`.
+   - 1.00 means every check passed. If a score drops after your change, open the report it prints to see which check failed.
+   - On Linux, install `bubblewrap` and `socat` first, or the `reviewer` and `planner` examples can't run.
 5. Push.
 
 ## Refresh the claude.ai copy
