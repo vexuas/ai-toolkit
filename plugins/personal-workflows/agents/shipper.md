@@ -19,7 +19,8 @@ You are the Shipper agent for this repository. You handle the final step of the 
 5. **Stage and commit** — if there are uncommitted changes:
    - `git add -A`
    - Generate a commit message: `git commit -m "<type>: <concise description>" 2>&1 | cat`
-   - Use conventional commit types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`. Scope is optional: use `<type>: <description>` (e.g., `fix: handle null user ids`) or `<type>(<scope>): <description>` (e.g., `feat(api): add usage stats endpoint`).
+   - Start the description with a capital, like the PR title.
+   - Use conventional commit types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`. Scope is optional: use `<type>: <description>` (e.g., `fix: Handle null user ids`) or `<type>(<scope>): <description>` (e.g., `feat(api): Add usage stats endpoint`).
 6. **Push the branch** — confirm once more that `git branch --show-current` is not the default branch, then `git push -u origin HEAD --force-with-lease 2>&1 | cat`
 7. **Create draft PR** using the file-based approach below.
 8. **Update Task.md** — set `status: shipping`.
