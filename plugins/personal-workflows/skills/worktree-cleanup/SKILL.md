@@ -86,7 +86,7 @@ script prints, and run `git -C <worktree> status --porcelain` for the full list.
 ## The table
 
 Group rows by decision, not alphabetically, so vexuas can scan the removals as one block.
-Short worktree names (the part after `<repo>-`), PR number, merge date, and a one-line
+Short worktree names (the part after `<repo>-`, or the folder name for an agent's), PR number, merge date, and a one-line
 reason for anything outside the strict definition:
 
 | Worktree | Branch | PR | Merged |
@@ -105,13 +105,17 @@ specific dirty worktree whose files vexuas has seen and agreed to lose.
 
 ```bash
 cd <repo-root>
-for wt in <short-names>; do
-  dir="../<repo>-$wt"
-  br=$(git -C "$dir" rev-parse --abbrev-ref HEAD) || continue
-  git worktree remove "$dir" && git branch -D "$br" && echo "OK $wt ($br)"
+for br in <branches>; do
+  dir=$(git worktree list --porcelain | awk -v b="branch refs/heads/$br" '/^worktree / { p = substr($0, 10) } $0 == b { print p }')
+  [ -n "$dir" ] || { echo "SKIP $br (no worktree)"; continue; }
+  git worktree remove "$dir" && git branch -D "$br" && echo "OK $br ($dir)"
 done
 git worktree prune
 ```
+
+The path comes from git because worktrees aren't all in one place: vexuas's sit next to the repo,
+and the ones agents use are inside it, under `.claude/worktrees/`. A detached worktree has no
+branch, so remove it by its path from `git worktree list`.
 
 Orphan branches are a single `git branch -D a b c`. Never delete remote branches; the
 remote copy is what makes every one of these removals reversible, and the ones already
