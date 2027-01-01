@@ -103,11 +103,14 @@ merges leave git thinking they are unmerged. Leave `--force` off: git then refus
 worktree with uncommitted changes, which catches edits made since the audit. Add it only for a
 specific dirty worktree whose files vexuas has seen and agreed to lose.
 
+The loop copies any `Task.md` out first, because git deletes ignored files without asking.
+
 ```bash
 cd <repo-root>
 for br in <branches>; do
   dir=$(git worktree list --porcelain | awk -v b="branch refs/heads/$br" '/^worktree / { p = substr($0, 10) } $0 == b { print p }')
   [ -n "$dir" ] || { echo "SKIP $br (no worktree)"; continue; }
+  [ ! -f "$dir/Task.md" ] || { mkdir -p ~/.claude/weekly-retro/notes && cp "$dir/Task.md" ~/.claude/weekly-retro/notes/"$(date +%F-%H%M%S)-$(basename "$dir")-$(echo "$br" | tr / -)".md; } || { echo "SKIP $br (could not keep Task.md)"; continue; }
   git worktree remove "$dir" && git branch -D "$br" && echo "OK $br ($dir)"
 done
 git worktree prune

@@ -65,7 +65,7 @@ The `model:` field in each agent's frontmatter applies when the main session del
 - All downstream agents read it — no manual context transfer needed.
 - Each agent updates the `status` field: `planning` → `implementing` → `reviewing` → `testing` → `shipping` → `resolving` → `complete`.
 - Only exists during feature work (non-main branches).
-- Deleted by the PR Resolver after all PR comments are addressed.
+- Moved out of the repo by the PR Resolver after all PR comments are addressed.
 
 ## Quality Gates (Layered)
 
