@@ -8,7 +8,7 @@ What's in the top folders:
 
 - `.claude-plugin/`: the marketplace catalog
 - `.github/`: runs the checks on GitHub
-- `laptop-setup/`: my global Claude Code instructions and settings, and my cmux look
+- `laptop-setup/`: my global Claude Code instructions and settings, my cmux look and the pixel office
 - `plugins/`: the plugin itself
 - `reference/`: old scheduled task prompts
 - `scripts/`: build and check scripts
@@ -34,11 +34,14 @@ I wanted my terminal to look nice. This is cmux NEXT DEV before and after I mess
 
 If you want the same thing, the steps are [here](laptop-setup/cmux/README.md). Art is by `@in_ayauchi`, go check them out.
 
+There's also a little pixel office that sits next to my terminals and shows what all my agents are up to. The steps for that are [here](laptop-setup/pixel-agents/README.md).
+
 ## Laptop setup
 
 - Copy `laptop-setup/CLAUDE.md` to `~/.claude/CLAUDE.md` if there isn't one yet.
 - Got a `~/.claude/settings.json` already? Merge `laptop-setup/settings.json` into it by hand, never overwrite it.
 - For the cmux look, follow [its README](laptop-setup/cmux/README.md).
+- For the pixel office, follow [its README](laptop-setup/pixel-agents/README.md).
 
 ## Update a machine
 
