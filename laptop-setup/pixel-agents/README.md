@@ -2,10 +2,11 @@
 
 With a few sessions and their subagents running, I want to see who is who, and who is waiting on me, without clicking around. So this is [Pixel Agents](https://github.com/pixel-agents-hq/pixel-agents), where every agent is a little pixel character in an office, docked next to my terminals in cmux.
 
-I run it from [my fork](https://github.com/vexuas/pixel-agents), which adds three things:
+I run it from [my fork](https://github.com/vexuas/pixel-agents), which adds four things:
 
 - Each character is named after its session title.
 - Subagents keep their task name over their head.
+- Subagents spread out in their session's room, so the names don't cover each other.
 - With `--cmux`, waiting and finished follow what cmux says, so the "..." bubble goes once I've answered.
 
 The office code all lives in the fork. This folder is only the setup.
@@ -60,7 +61,16 @@ These are saved in `~/.pixel-agents/`, so it's once per machine.
 
 ## Import the layout
 
-`office-layout.json` isn't in this folder yet, I still need to draw the bigger office. Once it's here: Layout → the three dots menu → Import Layout, and pick the file.
+I usually have a few sessions going at once, so `office-layout.json` gives each one its own room: five rooms and a lounge. In the office: Edit office layout → the three dots menu → Import Layout, and pick the file.
+
+How it fills up:
+
+- A new session goes for a free desk with a computer, and every room has exactly one. If we edit the layout, keep it that way or two sessions can end up sharing a room.
+- Which room a session gets is random.
+- Subagents stand around their session's desk, in the same room.
+- From the sixth session on, they sit in the lounge.
+
+All six rooms fit at normal zoom when the dock is about 800 wide and 1,000 tall. Anything smaller, we zoom out.
 
 ## Pull upstream updates
 
