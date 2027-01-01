@@ -3,10 +3,11 @@ name: swarm-composer
 description: >
   Decide whether a task should go to one agent, a few or many, and write the brief for each.
   Shows the split, the reason and every brief, then waits for a go before launching anything.
-  Use when the user types "/swarm-composer", asks whether or how to split work across agents
-  ("should this be one agent or several", "can we run these in parallel", "split this backlog
-  between agents"), or hands over a backlog to share out. Not for ordinary feature requests,
-  bug fixes or plans that don't ask about splitting the work.
+  Use when the user types "/swarm-composer", asks whether to use several agents, how many, or how
+  to split work between them ("should this be one agent or several", "can we put a few agents on
+  this", "split this backlog between agents"), even when the answer looks obvious, or hands over a
+  backlog to share out. Not for ordinary feature requests, bug fixes or plans that don't ask about
+  splitting the work.
 ---
 
 # swarm-composer
@@ -107,7 +108,8 @@ After the briefs, list:
 
 - any tickets that went elsewhere
 - the lead's own jobs
-- what the go covers: launching, and agents committing on their own local branches, not pushing
+- what the go covers: launching, agents committing on their own local branches, and the lead merging
+  and committing locally (say so if that includes the branch we're on now). Not pushing
 
 Then stop and end the turn. Don't launch anything in the same turn.
 
