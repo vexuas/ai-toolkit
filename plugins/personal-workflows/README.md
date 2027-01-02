@@ -5,7 +5,9 @@ My development workflow as a Claude Code plugin.
 We don't want to start every stage by hand, so a feature goes in through `/plan-only` with what we want built. Answer its questions, say go, and `build-plan` takes it to a draft PR. It stops there, so I can run `review-my-pr` when I want it. The defaults are at the top of `build-plan`, and plain words change them for one run, like `/build-plan use opus to build`.
 
 **Feature pipeline** (agents, handing off through a git-ignored `Task.md`), for when we only want one stage:
-`planner` → `design-implementer` (if there's a Figma design) → `implementer` or `step-implementer` → `reviewer` → `tester` → `shipper` → `pr-resolver`.
+`planner` → `design-implementer` (if there's a Figma design) → `implementer` or `step-implementer` → `reviewer` → `tester` → `verifier` (if it shows on screen) → `shipper` → `pr-resolver`.
+
+A change can pass review and tests and still look broken, so `verifier` opens the app and tries it. Its pictures go in the PR description, then the local files get deleted. If an app is hard to start, running `/run-skill-generator` in that project helps.
 
 **Skills**
 
