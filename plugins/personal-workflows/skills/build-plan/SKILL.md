@@ -20,10 +20,11 @@ it runs the stages and never reviews its own building.
 | Goes up to | Draft PR, with steps to check it by hand |
 | Model | Each agent's own, so don't pass one. Tidy uses `sonnet` |
 | Fix rounds | 2 each for Plan review, Test, Try it in the app and Ship |
-| Screenshots and recordings | Screenshots when the change shows on screen, a recording only when a still can't show it |
+| Screenshots and recordings | Before and after pictures plus one captioned recording, when the change shows on screen |
 
 Plain words after the command win, for that run only: "stop before Ship", "start at Ship", "use
-opus to build", "without screenshots" (which skips stage 5).
+opus to build", "without recording" (pictures only, so tell `verifier`), "without
+screenshots" (which skips stage 5).
 
 This run: $ARGUMENTS
 
@@ -171,7 +172,7 @@ Give it the workspace path and let it pick what to check.
 2. `git status --porcelain` has to be empty, and every file the steps name has to be in the branch's
    diff.
 3. Give `shipper` the ticket from `Task.md`, this conversation or the brief, or say there is none.
-   Give it the proof folder and captions too, or why the app couldn't be checked.
+   Give it the proof folder and its table of files too, or why the app couldn't be checked.
 4. Local `HEAD` has to equal the PR's `headRefOid`, which catches a file left out of the push.
    With proof, read the live description and check every file shows as an uploaded link, then
    delete the folder and log that it was uploaded and deleted. If an upload failed, `shipper`

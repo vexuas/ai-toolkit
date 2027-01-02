@@ -46,11 +46,21 @@ The `2>&1 | cat` on every `gh` command forces non-interactive mode and prevents 
 
 ## Proof
 
-We put pictures of the change in the description, so a reviewer sees it without running it. This applies when we're given a proof folder and captions, or told the change couldn't be checked.
+We put pictures of the change in the description, so a reviewer sees it without running it. This applies when we're given a proof folder and its table of files, or told the change couldn't be checked.
 
 - Write `body.md` in the proof folder itself, since paths in it are read from that file's folder. Still run `gh` from the repo, with full paths for `--body-file` and `--attach`.
-- Show each image as `![caption](./after.png)`. A video goes alone in its own paragraph as `![](./demo.webm)`, with its caption in the sentence before. It ends up as a plain link on its own line, which GitHub shows as a player.
-- They go after the summary and before the ticket line, with a short sentence on what they show. If the repo's PR template has a screenshots section, use that.
+- Put the pictures in a table, before next to after, each as `![what it shows](./after.png)`. Use the column headings we were given. With one pair, leave out the first column:
+
+```markdown
+| Screen | Before (flag off) | After (flag on) |
+| --- | --- | --- |
+| Seed list | ![Seed list with no way to add a packet](./before.png) | ![Seed list with an Add packet button](./after.png) |
+
+![](./demo.webm)
+```
+
+- The recording goes under the table, alone in its own paragraph. It has its own captions, so it needs no intro. It ends up as a plain link on its own line, which GitHub shows as a player.
+- They go after the summary and before the ticket line. With no before, say why in a sentence. If the repo's PR template has a screenshots section, use that.
 - **New PR:** add one `--attach "<proof folder>/after.png"` per file to the `gh pr create --draft` command.
 - **Open PR:** read the live description first and keep the author's edits. Save it with `gh pr view --json body --jq .body > <folder>/body.md` and no `2>&1`, since that would put `gh`'s hints in the description. If the command fails, stop and report it, because editing from an empty file would wipe the description. Our old pictures are the ones whose links are listed under `## Proof on the PR` in `Task.md`, so swap only those. Any other picture stays, including one we can't tell about. Then run `gh pr edit` with `--body-file` and the same `--attach` flags.
 - **Open PR, couldn't check:** take our old pictures out and say why, with or without a proof folder. Without one, write `body.md` in a fresh `mktemp -d` folder.

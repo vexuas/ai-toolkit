@@ -7,7 +7,7 @@ We don't want to start every stage by hand, so a feature goes in through `/plan-
 **Feature pipeline** (agents, handing off through a git-ignored `Task.md`), for when we only want one stage:
 `planner` → `design-implementer` (if there's a Figma design) → `implementer` or `step-implementer` → `reviewer` → `tester` → `verifier` (if it shows on screen) → `shipper` → `pr-resolver`.
 
-A change can pass review and tests and still look broken, so `verifier` opens the app and tries it. Its pictures go in the PR description, then the local files get deleted. If an app is hard to start, running `/run-skill-generator` in that project helps.
+A change can pass review and tests and still look broken, so `verifier` opens the app and tries it. It takes before and after pictures, boxes the small changes in red and records the whole flow with captions. They all go in the PR description, then the local files get deleted. If an app is hard to start, running `/run-skill-generator` in that project helps.
 
 **Skills**
 
