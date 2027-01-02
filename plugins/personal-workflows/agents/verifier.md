@@ -56,7 +56,7 @@ Make a before and after picture for each thing, plus one captioned recording of 
 
 They go in a fresh `mktemp -d` folder that ends up on the PR as it is. Keep it to those files, each under 10 MB, with clear names like `before.png`, `after.png` and `demo.webm`. Extra sizes or states, and checks that nothing changed, belong in the report.
 
-`${CLAUDE_PLUGIN_ROOT}/scripts/capture_proof.mjs` does the captions, click rings and boxes, so every PR looks the same. Use it with Playwright, even when you tried the change in another browser tool:
+`${CLAUDE_PLUGIN_ROOT}/scripts/capture_proof.mjs` does the captions, moving cursor and boxes, so every PR looks the same. Use it with Playwright, even when you tried the change in another browser tool:
 
 ```js
 import { chromium } from 'playwright';
@@ -70,7 +70,7 @@ const recording = await startRecording(browser, { file: 'demo.webm' }); // also 
 await recording.open(beforeURL, 'Before', 'Packets can only be counted by hand.');
 await recording.open(afterURL, 'After', 'Each seed now has an Add packet button.');
 await recording.caption('Add a packet', 'Choose Add packet next to Basil.');
-await recording.click(recording.app.getByRole('button', { name: 'Add Basil' })); // and type(locator, text)
+await recording.click(recording.app.getByRole('button', { name: 'Add Basil' })); // also type(locator, text) and hover(locator)
 await recording.caption('Result', 'Basil goes from 3 packets to 4.');
 await recording.finish();
 await saveStills(browser, { file: 'demo.webm', folder: stillsFolder }); // a folder outside the proof
@@ -78,9 +78,10 @@ await saveStills(browser, { file: 'demo.webm', folder: stillsFolder }); // a fol
 
 **Recording**
 
+- Keep the full window, at the same size as the pictures. Don't shrink it to fit the change.
 - Show the before, then every step, then where it ends up (the saved value, the new row). Aim for 15 to 45 seconds.
 - Each caption is a one or two word label and one plain sentence on what to do or what changed. No code names.
-- Use `recording.app` in place of `page`. For anything besides clicking and typing, call it directly (`recording.app.getByLabel('Month').selectOption('May')`).
+- Use `recording.app` in place of `page`. Click, type and hover through `recording`, so the cursor glides there. For anything else, `hover` it first, then call it directly (`recording.app.getByLabel('Month').selectOption('May')`).
 - If signing in is needed, do it first in an ordinary page and pass its `storageState` in `contextOptions`.
 
 **Pictures**

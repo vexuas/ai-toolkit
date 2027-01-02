@@ -12,16 +12,19 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, Math.max(0, ms
 const readingTime = (text) => Math.max(2000, 1000 + text.length * 45);
 const barHeight = (width) => (width < 900 ? 112 : 72);
 
-const recordingPage = (height, bar) => `<!doctype html><meta charset="utf-8"><style>
+const recordingPage = (height, bar, cursor) => `<!doctype html><meta charset="utf-8"><style>
   * { box-sizing: border-box; margin: 0 }
   body { background: #0f1f3d; overflow: hidden; font: 500 20px/1.35 system-ui, sans-serif }
   iframe { display: block; border: 0; width: 100vw; height: ${height}px; background: #fff }
   #bar { height: ${bar}px; padding: 0 28px; display: flex; align-items: center; gap: 20px; color: #fff; overflow: hidden }
   #label { flex: none; color: #7fe3d4; font-size: 15px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase }
   #text { border-left: 2px solid #4a5f86; padding-left: 20px }
-  #ring { position: fixed; width: 40px; height: 40px; margin: -20px; border: 4px solid #e11d48; border-radius: 50%;
-    background: #e11d4833; opacity: 0; pointer-events: none }
-</style><iframe name="app"></iframe><div id="bar"><span id="label"></span><span id="text"></span></div><div id="ring"></div>`;
+  #ring { position: fixed; left: 0; top: 0; width: 44px; height: 44px; margin: -22px; border: 4px solid #e11d48;
+    border-radius: 50%; background: #e11d4833; opacity: 0; pointer-events: none }
+  #cursor { position: fixed; left: -3px; top: -2px; width: 26px; translate: ${cursor.x}px ${cursor.y}px; pointer-events: none;
+    filter: drop-shadow(0 1px 2px #0006) }
+</style><iframe name="app"></iframe><div id="bar"><span id="label"></span><span id="text"></span></div><div id="ring"></div>
+<svg id="cursor" viewBox="0 0 24 24"><path d="M3 2v17.5l4.6-4.3 3 6.8 3-1.3-3-6.7H17z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
 
 export async function startRecording(browser, { file, width = 1440, height = 900, contextOptions = {} }) {
   const bar = barHeight(width);
@@ -35,9 +38,10 @@ export async function startRecording(browser, { file, width = 1440, height = 900
   });
   await context.route(
     (url) => url.pathname === FRAME_PATH,
-    (route) => route.fulfill({ contentType: 'text/html', body: recordingPage(height, bar) }),
+    (route) => route.fulfill({ contentType: 'text/html', body: recordingPage(height, bar, cursor) }),
   );
   const page = await context.newPage();
+  let cursor = { x: width / 2, y: height / 2 };
   let captionEnds = 0;
   let resultEnds = 0;
   let isFramingAllowed = false;
@@ -82,20 +86,43 @@ export async function startRecording(browser, { file, width = 1440, height = 900
     });
   };
 
-  const ring = async (locator) => {
+  const moveCursor = async (locator) => {
     await locator.scrollIntoViewIfNeeded();
     const box = await locator.boundingBox();
-    if (!box) throw new Error(`Nothing on screen to click: ${locator}`);
+    if (!box) throw new Error(`Nothing on screen to point at: ${locator}`);
+    const from = cursor;
+    const to = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    const duration = Math.min(1100, 450 + Math.hypot(to.x - from.x, to.y - from.y) * 0.6);
     await page.evaluate(
-      ([x, y]) => {
-        const ring = document.querySelector('#ring');
-        ring.style.left = `${x}px`;
-        ring.style.top = `${y}px`;
-        ring.animate([{ opacity: 0, scale: 1.8 }, { opacity: 1, scale: 1, offset: 0.4 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], 900);
+      ([to, duration]) => {
+        const style = document.querySelector('#cursor').style;
+        style.transition = `translate ${duration}ms ease-in-out`;
+        style.translate = `${to.x}px ${to.y}px`;
       },
-      [box.x + box.width / 2, box.y + box.height / 2],
+      [to, duration],
     );
-    await wait(500);
+    const started = Date.now();
+    for (let done = 0; done < 1; ) {
+      done = Math.min(1, (Date.now() - started) / duration);
+      const eased = (1 - Math.cos(Math.PI * done)) / 2;
+      await page.mouse.move(from.x + (to.x - from.x) * eased, from.y + (to.y - from.y) * eased);
+      await wait(30);
+    }
+    cursor = to;
+    await wait(150);
+  };
+
+  const showClick = () =>
+    page.evaluate(({ x, y }) => {
+      const ring = document.querySelector('#ring');
+      ring.style.translate = `${x}px ${y}px`;
+      ring.animate([{ opacity: 1, scale: 0.3 }, { opacity: 0, scale: 1.3 }], { duration: 600, easing: 'ease-out' });
+    }, cursor);
+
+  const click = async (locator) => {
+    await moveCursor(locator);
+    await showClick();
+    await locator.click();
   };
 
   return {
@@ -124,15 +151,18 @@ export async function startRecording(browser, { file, width = 1440, height = 900
       await wait(SETTLE_MS);
     },
 
+    async hover(locator) {
+      await moveCursor(locator);
+      resultEnds = Date.now() + RESULT_MS;
+    },
+
     async click(locator) {
-      await ring(locator);
-      await locator.click();
+      await click(locator);
       resultEnds = Date.now() + RESULT_MS;
     },
 
     async type(locator, text) {
-      await ring(locator);
-      await locator.click();
+      await click(locator);
       await locator.pressSequentially(text, { delay: TYPING_MS });
       resultEnds = Date.now() + RESULT_MS;
     },
