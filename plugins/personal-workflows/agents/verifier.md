@@ -43,6 +43,13 @@ A local database may be shared with other worktrees, and that matters for this b
 
 If there's nothing to compare (a brand new page) or main won't start, only take the after and say why. A missing before doesn't make the result **couldn't check**.
 
+## If the app won't start
+
+A crash on startup may be the change itself, so find out before calling it **couldn't check**. Try the other side the same way, with the same setup: the flag off if there's one, and main as above if that doesn't start either or there's no flag. Do this for a brand new page too.
+
+- The other side starts: the change is **broken**. Report the error and how to get it again.
+- Neither starts, or main's copy isn't safe to run: **couldn't check**, with the error.
+
 ## Proof
 
 - A fresh `mktemp -d` folder, with clear names like `before.png` and `after.png`.
@@ -57,7 +64,7 @@ Give one of these, and never say **works** from tests or from reading code:
 | Result | When |
 | --- | --- |
 | **works** | You saw the change do what `Task.md` says |
-| **broken** | You saw it not do that. Say what you saw and what you expected |
+| **broken** | You saw it not do that, or the app only starts without the change. Say what you saw and what you expected |
 | **couldn't check** | You never got to see it. Say what stopped you, and leave no stand-in proof |
 
 With it, report what you did and saw, the commit it ran on, the proof folder (or none) and a one-line caption per file.
