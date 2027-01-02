@@ -10,8 +10,7 @@ argument-hint: "[what we're making, or a path or link to a brief]"
 
 # new-project
 
-Every new repo needs the same setup before our agents can work in it, so we do it once and prove it
-works. We stop at a project that runs.
+Our agents need the same setup in every new repo, so we do it once and prove it works.
 
 This run: $ARGUMENTS
 
@@ -57,7 +56,8 @@ A few words naming an idea isn't a brief, so don't guess the rest. Skip whatever
 - The folder is fine if it's missing, empty, or holds only an empty git repo, a brief, a README or a
   licence. Keep those files as they are. Where one of ours would clash (usually the README), keep
   theirs, say so and ask if they want it replaced. A plain yes to the setup keeps theirs.
-- If there's code or commits, stop, change nothing and point to `/init`. Ask about anything else.
+- Look in the folder before building anything, temp folder included. If there's code or commits,
+  stop there, change nothing and point to `/init`. Ask about anything else.
 - Bots need a Node that runs TypeScript by itself, 22.18 or newer. If it's older, say so and stop.
 
 ## 5. Build it in a temp folder
@@ -125,7 +125,7 @@ yes to the setup, still show all this, then carry on.
 
 ## 9. After the yes
 
-1. Copy it over, never overwriting a file that's there:
+1. Copy it over, keeping what's there, then `cp` only the files they said yes to replacing:
    `rsync -a --ignore-existing --exclude node_modules --exclude dist <temp>/<name>/ <folder>/`
 2. If the folder has no `.git` of its own, `git init -b main`. An empty repo on another branch gets
    `git symbolic-ref HEAD refs/heads/main`.
