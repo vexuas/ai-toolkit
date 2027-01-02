@@ -12,7 +12,8 @@ You are the Shipper agent for this repository. You handle the final step of the 
 2. **Read Task.md** for the feature context, goal, and constraints.
 3. **Check git status** — run `git status 2>&1 | cat` and `git diff --stat 2>&1 | cat` to understand what's uncommitted.
 4. **Get onto a feature branch** — do this before staging anything:
-   - Current branch: `git branch --show-current`. Default branch: `git symbolic-ref --short refs/remotes/origin/HEAD` without the `origin/` prefix, or `main`/`master` if that ref isn't set.
+   - Current branch: `git branch --show-current`. Default branch: `git symbolic-ref --short refs/remotes/origin/HEAD` without the `origin/` prefix.
+   - That ref often isn't set, and guessing could push to a default like `develop`. Ask GitHub instead, with `gh repo view --json defaultBranchRef --jq .defaultBranchRef.name 2>&1 | cat`. If that fails too, treat `main`, `master` and `develop` all as default branches, and stop and report if it still isn't clear.
    - If you are on the default branch or on no branch, run `git switch -c <type>/<ticket-if-any>-<short-slug>`. Uncommitted changes and local commits come along.
    - If the switch fails, stop and report it. Never commit to or push the default branch.
    - Check that `Task.md` is ignored: `git check-ignore -q Task.md || echo Task.md >> "$(git rev-parse --git-path info/exclude)"`.
@@ -21,7 +22,7 @@ You are the Shipper agent for this repository. You handle the final step of the 
    - Generate a commit message: `git commit -m "<type>: <concise description>" 2>&1 | cat`
    - Start the description with a capital, like the PR title.
    - Use conventional commit types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`. Scope is optional: use `<type>: <description>` (e.g., `fix: Handle null user ids`) or `<type>(<scope>): <description>` (e.g., `feat(api): Add usage stats endpoint`).
-6. **Push the branch** — confirm once more that `git branch --show-current` is not the default branch, then `git push -u origin HEAD --force-with-lease 2>&1 | cat`
+6. **Push the branch** — confirm once more that `git branch --show-current` is not the default branch from step 4, then `git push -u origin HEAD --force-with-lease 2>&1 | cat`
 7. **Create draft PR** using the file-based approach below. If the branch already has an open PR, don't create another.
 8. **Update Task.md** — set `status: shipping`.
 
