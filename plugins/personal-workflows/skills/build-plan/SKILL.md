@@ -56,7 +56,17 @@ Take the first row that fits:
 | No log, but the work is there (Codex built it, say). `status` may still be `planning` | Compare the steps with the diff and untracked files, and commit what's there, by step where it splits cleanly. Then Build for the missing steps only, or Plan review if there are none |
 | Nothing built | Build |
 
-If a run was cut off during:
+Picking up any run, first clear what `verifier` left. The `## App check` section in `Task.md` lists
+what it made and edited. Clear each line not marked `(cleared)` and mark it, except a finished proof
+folder that the build log names:
+
+- Stop a PID only if it's still that process (same command and port). Remove a worktree with
+  `git worktree remove --force`, and remove listed containers, databases and rows.
+- Put files back from their backups before deleting temp folders. If more than the flag changed,
+  save the current file and undo just the flag.
+- Leave anything that isn't listed, since another build's can look just like ours.
+
+Then, if a run was cut off during:
 
 - **Build:** don't commit a half-done step as done. Build carries on from the first step without a
   commit.
@@ -64,15 +74,10 @@ If a run was cut off during:
   the last round in the build log.
 - **Test:** uncommitted non-test changes may be one of `tester`'s deliberate breaks. Save the diff
   outside the repo, restore those files from the last commit and run Test again.
-- **Try it in the app:** `verifier` lists what it made and edited under `## App check` in
-  `Task.md`. Clear what isn't marked `(cleared)` and mark it, putting files back from their backups
-  before deleting temp folders. Leave any worktree, process or folder that isn't listed, since
-  another build's can look just like ours. Stop a PID only if it's still that process (same command and port), and
-  remove a worktree with `git worktree remove --force`. Then:
-  - If a fix round had started here, uncommitted changes are that fix. Finish and commit it, then
-    run Test, `reviewer` if behaviour changed, and `verifier`.
-  - If not, save any diff that's left outside the repo, restore those files from the last commit
-    and run the stage again.
+- **Try it in the app:** if a fix round had started here and the log has no line for its commit,
+  uncommitted changes are that fix, so finish and commit it, then run Test, `reviewer` if behaviour
+  changed, and `verifier`. Otherwise save the diff outside the repo and restore those files from the
+  last commit. Then carry on with Test if that line is there, or run the stage again if not.
 
 If the branch already has an open PR, Ship pushes to it instead of opening another. Only change its
 description if asked, to add, swap or remove our proof, or to add what's still broken or couldn't
@@ -151,15 +156,13 @@ A change can pass review and tests and still look broken, so `verifier` opens it
 Give it the workspace path and let it pick what to check.
 
 - **broken** goes in the build log, with what was seen, before anything is fixed. Then it goes to
-  `implementer` as a fix round, followed by Test again, `reviewer` if behaviour changed, and
-  `verifier` again.
+  `implementer` as a fix round. Log its commit (`Fix round 1 committed: <sha>`), then run Test,
+  `reviewer` if behaviour changed, and `verifier` again.
 - **couldn't check** doesn't use a fix round or stop the run. Log why, give it to `shipper` for the
   description, and put it near the top of the final report.
 - Put the result, commit and proof folder in the build log. If a later run finds the folder gone
   and the proof isn't on the PR, or the screen changed since that commit, run the stage again.
 - A new run's proof replaces the old folder, so delete the old one.
-- If the PR is already open, have `shipper` swap in the new proof, or take the old one out if this
-  run couldn't check. Then do Ship's step 4 again.
 - Stopping before Ship? Keep the folder and give its path.
 
 ### 6. Ship
@@ -178,7 +181,9 @@ Give it the workspace path and let it pick what to check.
 6. If a check fails, here or in CI, see if it fails the same way on main (use a temporary worktree,
    don't switch branches). If it does, leave it alone and say so in the PR description and the
    report. If not, it goes back to `implementer` as a fix round. Push each fix and compare the
-   commits again. If a fix changes the screen, run stage 5 again.
+   commits again. If a fix changes the screen, run stage 5 again. Once that result is final, have
+   `shipper` swap in the new proof, or take the old one out if it couldn't check, then repeat
+   step 4.
 
 ### 7. Check by hand
 

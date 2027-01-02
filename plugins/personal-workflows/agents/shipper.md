@@ -54,12 +54,12 @@ We put pictures of the change in the description, so a reviewer sees it without 
 - **New PR:** add one `--attach "<proof folder>/after.png"` per file to the `gh pr create --draft` command.
 - **Open PR:** read the live description first (`gh pr view --json body --jq .body`) and keep the author's edits. Our old pictures are the ones whose links are listed under `## Proof on the PR` in `Task.md`, so swap only those. Any other picture stays, including one we can't tell about. Then run `gh pr edit` with `--body-file` and the same `--attach` flags.
 - **Open PR, couldn't check:** take our old pictures out and say why, with or without a proof folder. Without one, write `body.md` in a fresh `mktemp -d` folder.
-- **If the create or edit fails:** look for the PR before doing anything else. `2>&1 | cat` hides the exit code, so go by what GitHub says.
-  - The PR exists: never run `gh pr create` again. Save the live description to `body.md`, then `gh pr edit` once with `--attach` for just the missing files.
-  - The check worked and shows no PR: create it once more with no `--attach`, from a copy of `body.md` without the `./` links. Then try the files once, with `gh pr edit` and the original `body.md`.
-  - The check failed too, or something is still missing after that: stop and report it.
-- Read the description back. No `./` picture links should be left, so take out any whose file never uploaded and say which.
-- List the uploaded links under `## Proof on the PR` in `Task.md`, in place of any old ones, so we know later which pictures are ours.
+- **If the create or edit fails:** `2>&1 | cat` hides the exit code, so go by what GitHub says, and look for the PR before anything else. Then retry once:
+  - No PR, and the check worked: `gh pr create` with no `--attach`, from a copy of `body.md` without the `./` links. Then `gh pr edit` with the original `body.md` and the files.
+  - A PR whose description the edit never changed: the same `gh pr edit` again, with the prepared `body.md`.
+  - A PR with some of our changes: never create again. Save the live description to `body.md` and `gh pr edit` with `--attach` for just the missing files.
+- Read the description back and take out any `./` link whose file never uploaded. The only reason to stop before this is that GitHub can't be reached.
+- List the links that did upload under `## Proof on the PR` in `Task.md`, in place of any old ones, so we know later which pictures are ours. With no `Task.md`, put them in the report. Then report anything missing.
 - Leave the folder for the coordinator to delete. When we're run alone, give its path.
 
 ## PR Description Quality

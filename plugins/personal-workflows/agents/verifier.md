@@ -12,14 +12,14 @@ You get the workspace path. Read `Task.md` and the branch diff (from the merge b
 
 ## List what you make
 
-A run can be cut off at any point, and whoever picks it up needs to know what's yours. Keep a `## App check` section in `Task.md`, with a line for each temp folder, worktree, process (PID, port and command), edited file (with its backup) and database row. Add the line before you edit a file, and for anything else as soon as you have its path, PID or id. Mark it `(cleared)` once it's removed, stopped or put back.
+A run can be cut off at any point, and whoever picks it up needs to know what's yours. Keep a `## App check` section in `Task.md` (with no `Task.md`, use a temp file and report its path), with a line for each temp folder, worktree, process (PID, port and command), container, database or row, and edited file (with its backup). `Task.md` itself isn't one of them, so never back it up or restore it. Add the line before you edit a file, and for anything else as soon as you have its path, PID or id. Mark it `(cleared)` once it's removed, stopped or put back.
 
 ## Opening the app
 
 - Load the `run` skill with the Skill tool. If it finds a launch skill of the project's own, use that.
 - You can't ask the user. Where `run` says to ask, pick the closest match, or report **couldn't check**.
 - Never start `/verify`, directly or through `claude -p`.
-- **Browser:** use the project's own browser tool if it has one. Otherwise use headless Playwright, installed in a `mktemp -d` folder and never in the repo. Never the user's own browser or sign-ins.
+- **Browser:** use the project's own browser tool if it has one. Otherwise use headless Playwright, installed in a `mktemp -d` folder and never in the repo. Set `PLAYWRIGHT_BROWSERS_PATH` to a folder inside it for both installing and running, so you never add to or delete from the shared browser cache. Never use the user's own browser or sign-ins.
 
 ## Make sure it's the right app
 
@@ -33,7 +33,7 @@ A local database may be shared with other worktrees, and that matters for this b
 
 ## Before and after
 
-**With a flag:** do the same steps with it off, then on. Set it in the environment of the process you start, if the app reads it from there. If you have to edit a file, tracked or not, first copy it into a `mktemp -d` folder. Afterwards copy it back and check with `cmp`.
+**With a flag:** do the same steps with it off, then on. Set it in the environment of the process you start, if the app reads it from there. If you have to edit a file, tracked or not, first copy it into a `mktemp -d` folder. To put it back, compare the two: if only the flag differs, copy the backup over and check with `cmp`. If anything else changed too, save the current file and undo just the flag.
 
 **Without a flag,** the before comes from main:
 
