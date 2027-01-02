@@ -10,8 +10,8 @@ argument-hint: "[path to Task.md] [anything different this time]"
 
 # build-plan
 
-We kept pasting the same list of steps after every plan, so this is that list. This session is the
-coordinator: it runs the stages and never reviews its own building.
+We kept pasting the same steps after every plan, so here they are. This session is the coordinator:
+it runs the stages and never reviews its own building.
 
 ## Defaults
 
@@ -19,7 +19,7 @@ coordinator: it runs the stages and never reviews its own building.
 | --- | --- |
 | Goes up to | Draft PR, with steps to check it by hand |
 | Model | Each agent's own, so don't pass one. Tidy uses `sonnet` |
-| Fix rounds | 2 per review or test stage |
+| Fix rounds | 2 each for Plan review, Test and Ship |
 | Screenshots and recordings | None |
 
 Plain words after the command win, for that run only: "stop before Ship", "start at Ship", "use
@@ -39,10 +39,10 @@ state.
 - **Workspace:** the folder holding `Task.md`. Give every agent its full path, and keep every edit
   and git command in it.
 - **Approval:** a go in this conversation, the user typing `/build-plan`, or a swarm brief that says
-  the plan is approved. If the plan has open decisions with no answer, ask those first.
+  so. If the plan has unanswered decisions, ask those first.
 - **Branch:** if we're on the default branch, make a feature branch.
-- **Leftovers:** if there are uncommitted changes that aren't from this plan or a run that was cut
-  off (see below), stop and ask. `git add -A` would sweep them in.
+- **Leftovers:** stop and ask about uncommitted changes that aren't from this plan or a cut-off run
+  (see below), since `git add -A` would sweep them in.
 
 ## Where to start
 
@@ -50,45 +50,46 @@ Take the first row that fits:
 
 | What we find | Start at |
 | --- | --- |
-| The user named a stage | That stage. Log earlier ones with no line as skipped and why, so a later run doesn't go back |
-| A `## Build log` in `Task.md` | The first stage with no line. If they all have one, say it's done. Trust the log and `git log` over memory |
-| No log, but the work is there (Codex built it, say). `status` may still be `planning` | Compare the steps with the diff and any untracked files, and commit what's there, by step where it splits cleanly. Then Build for the missing steps only, or Plan review if there are none |
+| The user named a stage | That stage. Log any unfinished earlier ones as skipped and why, so a later run doesn't go back |
+| A `## Build log` in `Task.md` | The first stage with no done or skipped line. If they all have one, say it's done. Trust the log and `git log` over memory |
+| No log, but the work is there (Codex built it, say). `status` may still be `planning` | Compare the steps with the diff and untracked files, and commit what's there, by step where it splits cleanly. Then Build for the missing steps only, or Plan review if there are none |
 | Nothing built | Build |
 
 If a run was cut off during:
 
-- **Build:** don't commit a half-done step as done. Hand it back to Build, which carries on from the
-  first step without a commit.
-- **Plan review:** uncommitted fixes for `## Review findings` belong to this plan. Carry on from that
-  round.
-- **Test:** uncommitted changes to non-test code may be one of `tester`'s deliberate breaks. Save the
-  diff outside the repo, restore those files from the last commit and run Test again.
+- **Build:** don't commit a half-done step as done. Build carries on from the first step without a
+  commit.
+- **Plan review:** uncommitted fixes for `## Review findings` belong to this plan. Carry on from
+  the last round in the build log.
+- **Test:** uncommitted non-test changes may be one of `tester`'s deliberate breaks. Save the diff
+  outside the repo, restore those files from the last commit and run Test again.
 
-If the branch already has an open PR, Ship pushes to it instead of opening another. Leave its
-description alone unless asked, apart from adding what's still broken. Read the live one first and
-keep what's there.
+If the branch already has an open PR, Ship pushes to it instead of opening another. Only change its
+description if asked, or to add what's still broken. Read the live one first and keep what's there.
 
 ## The build log
 
 After every stage, add one line to `## Build log` in `Task.md`: the stage, done or skipped and why,
 and the last commit. It's what survives a usage limit or a compacted conversation.
 
-- If we were told to stop before a stage, leave its line out so the next run starts there.
-- Agents move `status` as they go. Fix it after a skip. A finished run ends on `shipping`.
+- As each fix round starts, add a line like `Fix round 1 started: Test`. It counts in later
+  runs too, but only a done or skipped line finishes the stage.
+- When told to stop before a stage, leave its line out so the next run starts there.
+- Agents move `status` as they go, so correct it after a skip. A finished run ends on `shipping`.
 
 ## Stages
 
 | Stage | Who runs it | Skipped when | What comes out |
 | --- | --- | --- | --- |
-| 1. Build | `implementer` (after `design-implementer` if `Task.md` has a Figma link) | Every step is already built | A commit per step, evidence lines in `Task.md` |
+| 1. Build | `implementer` (after `design-implementer` if `Task.md` has a Figma link) | Every step is built | A commit per step, evidence lines in `Task.md` |
 | 2. Plan review | `reviewer`, fixes by `implementer` | Never | Verdict and fixes |
 | 3. Test | `tester` | Only wording changed | Committed tests, and proof they can fail |
 | 4. Tidy | One fresh `general-purpose` agent | Only wording changed | One commit |
 | 5. Ship | Coordinator, then `shipper` | Told to stop before it | Draft PR link |
 | 6. Check by hand | Coordinator, or `verify-branch-locally` for an app with a local stack | Nothing a person could see or run | Numbered steps |
 
-Run them in order and wait for each one. Say one short line in chat as each finishes, and don't
-guess what the run will cost.
+Run them in order and wait for each one. Say one short line in chat as each finishes, and never
+guess the cost.
 
 "Only wording" means docs, comments or copy. A skill or agent prompt isn't wording, and trying it
 for real is its test.
@@ -100,9 +101,8 @@ the final lint, and never push.
 
 ### 2. Plan review
 
-- Write the findings and the round number under `## Review findings` in `Task.md` first, so they
-  survive a cut-off.
-- Then send them all to `implementer` at once. Say the steps are built and only these need fixing, as
+- Write the findings under `## Review findings` in `Task.md` first, so they survive a cut-off.
+- Send them all to `implementer` at once. Say the steps are built and only these need fixing, as
   their own commit.
 - Run `reviewer` again only if a fix changed behaviour. Otherwise read the fix ourselves.
 - If the work has no red-green evidence, tell `reviewer` that Test comes next and proves the tests,
@@ -126,15 +126,14 @@ One pass over this branch's diff only. Behaviour stays the same, and the tests r
 
 ### 5. Ship
 
-1. Run the project's full checks ourselves. Keep the command and the result.
+1. Run the project's full checks ourselves, and keep the command and result.
 2. `git status --porcelain` has to be empty, and every file the steps name has to be in the branch's
    diff.
 3. Give `shipper` the ticket from `Task.md`, this conversation or the brief, or say there is none.
 4. Local `HEAD` has to equal the PR's `headRefOid`, which catches a file left out of the push.
-5. Wait for CI with `gh pr checks <number> --watch`. Right after a push it can say there are no
-   checks yet, so look again. If the repo has no CI, say so in the report.
-6. A failure goes back to `implementer`, up to the same two rounds. Push each fix and compare the
-   commits again.
+5. Wait for CI with `gh pr checks <number> --watch`. It can find no checks right after a push, so
+   look again. If the repo has no CI, say so in the report.
+6. A failure goes back to `implementer` as a fix round. Push each fix and compare the commits again.
 
 ### 6. Check by hand
 
@@ -154,26 +153,26 @@ For anything else, make the simplest choice that fits the plan, log it and carry
 
 ## When fixes run out
 
-After two fix rounds on a stage, stop fixing and carry on to the draft PR, even with a real bug, a
-missing requirement or a failing check left. Don't hide it:
+Once a stage has used its fix rounds, stop fixing and carry on to the draft PR, even with a real
+bug, a missing requirement or a failing check left. Don't hide it:
 
-- Give `shipper` the list, so the PR description says plainly what's broken. If CI still
-  fails, add that after.
+- Give `shipper` the list, so the PR description says plainly what's broken. If CI still fails, add
+  that after.
 - Put it first in the final report.
 
 Smaller leftovers only go in the report.
 
 ## In a swarm
 
-There's no user to ask, so report back to the lead instead. Chat updates only go in the build log.
+There's no user to ask, so report to the lead instead. Chat updates only go in the build log.
 
 ## Final report
 
-Keep it short, and only name checks that ran, with their result:
+Keep it short, and only name checks that ran, with results:
 
 - the PR link, and what changed in a sentence or two
 - each stage, done or skipped and why
-- what the reviews found and what we did
+- what Plan review and Test found, and what we did
 - renames, and choices we made
 - anything left open
 - the steps to check it by hand

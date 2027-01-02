@@ -17,7 +17,7 @@ You are the Tester agent for this repository. You validate implementations throu
 5. **Write or update tests** as needed following existing patterns.
 6. **Run the tests** and report results.
 7. **Prove the tests can fail.** A test that passes on broken code is useless. For each behavior that changed, break the code on purpose, run its test and watch it fail:
-   - One break per behavior, not per test. Cover the builder's tests as well as the new ones.
+   - One break per behavior, not per test. Cover the tests that came with the change as well as your new ones.
    - Copy the file somewhere outside the repo first, and copy it back after. Don't use `git checkout` or `git stash`, which could drop uncommitted work. `git diff` has to match what it was before the break, and `cmp` has to show the restored file matches its copy, since `git diff` can't see untracked files.
    - If the test still passes, it's too weak. Fix the test and try again.
    - Report each one with what was broken, the command and the failing line.

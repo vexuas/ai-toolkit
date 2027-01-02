@@ -131,9 +131,9 @@ are five of them.
 - Once a plan is approved, launch a `general-purpose` agent in that worktree while we go through the
   next one. Tell it the plan is approved, which ticket it's for, and to run `build-plan` on it.
   - **Separate tickets:** the lead first commits that ticket's shared lines (version number,
-    changelog) in its worktree, and notes that commit in its `Task.md` as the lead's, so the plan
-    review leaves it alone. Then the agent goes all the way to the draft PR. Keep shared files out
-    of the plan's steps.
+    changelog) in its worktree, and notes that commit in its `Task.md` as the lead's, so the
+    Plan review stage leaves it alone. Then the agent goes all the way to the draft PR. Keep shared
+    files out of the plan's steps.
   - **Pieces of one job:** tell it to stop before Ship.
 
 Read-only work and small jobs skip this, so the go covers them to the end. For the same change many
@@ -197,8 +197,8 @@ the new brief before trying again. Give the retry a new branch name, since the o
 - Then one fresh read-only agent per PR reviews the diff against the briefs. Fix what's real, in
   the same place the branch is open, and run the checks again.
 - Push each branch and open its PR as a draft, then show the links.
-- Skip those last two for separate tickets that went through `build-plan`, so nothing is reviewed or
-  opened twice.
+- Skip the review and push steps above for separate tickets that went through `build-plan`, so
+  nothing is reviewed or opened twice.
 - When several PRs change the same version number, say which order to merge them in. Each later one
   needs main merged in and the next number.
 - **Read-only work:** put the reports together into one answer. No merge, no PR.
