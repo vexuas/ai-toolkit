@@ -2,10 +2,10 @@
 
 My development workflow as a Claude Code plugin.
 
-**Feature pipeline** (agents, handing off through a git-ignored `Task.md`):
-`planner` → `design-implementer` (if there's a Figma design) → `implementer` or `step-implementer` → `reviewer` → `tester` → `shipper` → `pr-resolver`. `feature-builder` says which one comes next.
+We don't want to start every stage by hand, so a feature goes in through `/plan-only` with what we want built. Answer its questions, say go, and `build-plan` takes it to a draft PR. It stops there, so I can run `review-my-pr` when I want it. The defaults are at the top of `build-plan`, and plain words change them for one run, like `/build-plan use opus to build`.
 
-We kept pasting the same steps after every plan, so `build-plan` runs them all in one go. It stops at the draft PR, so I can run `review-my-pr` when I want it. The defaults are at the top of the skill, and plain words change them for one run, like `/build-plan use opus to build`.
+**Feature pipeline** (agents, handing off through a git-ignored `Task.md`), for when we only want one stage:
+`planner` → `design-implementer` (if there's a Figma design) → `implementer` or `step-implementer` → `reviewer` → `tester` → `shipper` → `pr-resolver`.
 
 **Skills**
 
