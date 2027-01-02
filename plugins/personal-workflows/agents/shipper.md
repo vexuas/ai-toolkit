@@ -51,7 +51,7 @@ Write it like we're explaining the change to someone who hasn't seen the ticket,
 - **Summary:** up to three short paragraphs under `## Summary`, and one is enough for a small change. Start with a bit of background, then the problem, then what this PR changes. Each sentence should lead into the next.
 - **Background:** take it from `Task.md`, the ticket or what the user told you. If there isn't any, start with the problem. Never make up a story or an opinion.
 - **Bullets or a table:** only where they make the details easier to scan. Write full sentences and don't start them all the same way.
-- **Good to know:** anything the reviewer should watch out for goes under a `## Good to know` heading, like limits, risks or work left for later. Leave the heading out if there's nothing to say.
+- **Warnings:** if there's something the reviewer should watch out for, like limits, risks or work left for later, say it in a sentence or two at the end of the summary, with no heading of its own.
 - **Testing:** no list of checks. Mention testing only when it helps the reviewer, like something we couldn't test, and never claim a check that was not run.
 - **Ticket:** if provided, end with `Closes ABC-123` or `Relates to ABC-123` (`Closes #123` for a GitHub issue).
 - **Tone:** casual, direct, plain language. "We" is fine, just not in every line. No em dashes. Don't narrate how the change came to be (what led us to need it is fine).
@@ -69,10 +69,7 @@ To fix that, opening a recipe now saves a copy on the phone. The copy loads when
 - **Only the last 50 are kept.** After that, the oldest one makes room for the new one.
 - **Photos are saved smaller.** They still look fine on a phone and take up far less space.
 
-## Good to know
-
-- Shopping lists still need a connection.
-- I couldn't try this on an older Android phone, so that's the one to check before merging.
+Shopping lists still need a connection. I also couldn't try this on an older Android phone, so that's the one to check before merging.
 
 Relates to ABC-123
 ```
