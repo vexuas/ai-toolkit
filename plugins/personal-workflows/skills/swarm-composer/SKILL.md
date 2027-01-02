@@ -128,15 +128,19 @@ are five of them.
   sentences, then the open decisions with AskUserQuestion.
 - If a ticket guards against something that might happen, first ask whether it ever has, with
   dropping the ticket as a choice.
-- Once a plan is approved, launch an `implementer` in that worktree to build it while we go through
-  the next one.
+- Once a plan is approved, launch a `general-purpose` agent in that worktree while we go through the
+  next one. Tell it the plan is approved and to run `build-plan` on it.
+  - **Separate tickets:** the lead first commits that ticket's shared lines (version number,
+    changelog) in its worktree, then the agent goes all the way to the draft PR. Keep shared files
+    out of the plan's steps.
+  - **Pieces of one job:** tell it to stop before Ship.
 
 Read-only work and small jobs skip this, so the go covers them to the end. For the same change many
 times, only the first piece gets a plan, and approving it covers the repeats too.
 
 With three or more agents, keep one private tracker artifact from launch: what needs the user at
-the top, then where each agent is. No buttons or inputs, answers come in chat. Keep chat updates to
-a line or two that point at it.
+the top, then where each agent is. The lead reads the build log in each `Task.md` for progress. No
+buttons or inputs, answers come in chat. Keep chat updates to a line or two that point at it.
 
 ## 8. Launch
 
@@ -162,7 +166,9 @@ For agents that edit:
 6. Launch without `isolation`, since a fresh worktree would miss the `Task.md`. Put the calls for
    one round in the same response so they run together.
 7. Tell each agent to commit on its own branch, never push, and report back rather than guess
-   when the brief doesn't cover something, since it can't ask the user.
+   when the brief doesn't cover something, since it can't ask the user. The one that does push is an
+   agent running `build-plan` on a separate ticket: it pushes its own branch and opens its own draft
+   PR.
 
 Agents that only read don't need a worktree or a branch. When the split is one agent, `planner`
 runs in our own checkout.
@@ -179,14 +185,20 @@ the new brief before trying again. Give the retry a new branch name, since the o
 - Check each agent only changed its own files: `git diff --name-only <starting commit>..<branch>`.
 - **Pieces of one job:** the lead merges each branch into the job branch, edits the shared files,
   and runs the project's full checks on the result. One branch, one PR.
-- **Separate tickets:** work in each agent's own worktree, since git won't open the same branch in
-  two places. Add that ticket's lines to the shared files, commit, then run the full checks there.
-  One branch and one PR each. Tickets that touch the same files or build on each other share a
-  branch and PR, with a commit per ticket. Tickets grouped only because they're tiny still get one
-  each.
+- **Separate tickets that went through `build-plan`:** the work is already reviewed and the draft is
+  open, so check the report and show the link.
+- **Separate tickets built without a plan:** work in each agent's own worktree, since git won't open
+  the same branch in two places. Add that ticket's lines to the shared files, commit, then run the
+  full checks there. One branch and one PR each. Tickets that touch the same files or build on each
+  other share a branch and PR, with a commit per ticket. Tickets grouped only because they're tiny
+  still get one each.
 - Then one fresh read-only agent per PR reviews the diff against the briefs. Fix what's real, in
   the same place the branch is open, and run the checks again.
 - Push each branch and open its PR as a draft, then show the links.
+- Skip those last two for separate tickets that went through `build-plan`, so nothing is reviewed or
+  opened twice.
+- When several PRs change the same version number, say which order to merge them in. Each later one
+  needs main merged in and the next number.
 - **Read-only work:** put the reports together into one answer. No merge, no PR.
 
 Leave the worktrees in place and point to `worktree-cleanup` for clearing them out later.
