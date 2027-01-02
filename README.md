@@ -8,7 +8,7 @@ What's in the top folders:
 
 - `.claude-plugin/`: the marketplace catalog
 - `.github/`: runs the checks on GitHub
-- `laptop-setup/`: my global Claude Code instructions and settings, my cmux look and the pixel office
+- `laptop-setup/`: my global Claude Code instructions and settings, my cmux look, the pixel office and automatic session names
 - `plugins/`: the plugin itself
 - `reference/`: old scheduled task prompts
 - `scripts/`: build and check scripts
@@ -47,6 +47,7 @@ The steps for that are [here](laptop-setup/pixel-agents/README.md).
 - Got a `~/.claude/settings.json` already? Merge `laptop-setup/settings.json` into it by hand, never overwrite it.
 - For the cmux look, follow [its README](laptop-setup/cmux/README.md).
 - For the pixel office, follow [its README](laptop-setup/pixel-agents/README.md).
+- For automatic session names, follow [its README](laptop-setup/session-names/README.md).
 
 ## Update a machine
 
