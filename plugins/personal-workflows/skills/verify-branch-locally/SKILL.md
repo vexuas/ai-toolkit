@@ -105,7 +105,7 @@ Test files and screenshots pile up, so each check gets one fresh folder from `mk
 Print `open <folder>` with the real path so the user can find it, and ask them to save their
 screenshots and recordings there too.
 
-If the scenario needs files, collect real ones into it, one folder per scenario, with the
+If the scenario needs files, collect real ones into it, one subfolder per scenario, with the
 order in each filename. Take them from wherever the project keeps them locally (a fixtures
 folder, local object storage). If that needs credentials, read them from the project's
 `.env` and never print them.

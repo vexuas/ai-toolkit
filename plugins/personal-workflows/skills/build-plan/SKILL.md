@@ -182,8 +182,8 @@ Give it the workspace path and let it pick what to check.
    don't switch branches). If it does, leave it alone and say so in the PR description and the
    report. If not, it goes back to `implementer` as a fix round. Push each fix and compare the
    commits again. If a fix changes the screen, run stage 5 again. Once that result is final, have
-   `shipper` swap in the new proof, or take the old one out if it couldn't check, then repeat
-   step 4.
+   `shipper` swap in the new proof, or take the old one out if `verifier` couldn't check, then
+   repeat step 4.
 
 ### 7. Check by hand
 
