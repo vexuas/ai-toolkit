@@ -41,7 +41,7 @@ Don't fill gaps with made-up facts.
 | Discord bot | Bot template |
 | Other Node bot | Bot template without `discord.js`, the token check and `.env.example`. `about` becomes a plain function that returns the text, and the bot prints it and exits. Say that connecting to the platform is the first feature |
 | Both | Ask which comes first |
-| Anything else | Say it isn't covered yet, name that framework's own generator if there is one, and stop |
+| Anything else | Say it isn't covered yet, name that framework's own generator if there is one, and stop there, with no offer to run it or set it up ourselves |
 
 ## 3. Ask once, only for what's missing
 
