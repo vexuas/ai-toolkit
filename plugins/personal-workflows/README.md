@@ -11,6 +11,7 @@ We kept pasting the same steps after every plan, so `build-plan` runs them all i
 
 | Skill | Use it to |
 | --- | --- |
+| `new-project` | Start a website or Node bot from a brief or my answers, with checks, CI and a `CLAUDE.md` from day one |
 | `plan-only` | Plan a feature into `Task.md` and stop |
 | `build-plan` | Build an approved `Task.md` through to a draft PR |
 | `vexuas-review` | Review a PR or the current branch in my voice |
