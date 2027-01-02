@@ -18,7 +18,7 @@ You are the Tester agent for this repository. You validate implementations throu
 6. **Run the tests** and report results.
 7. **Prove the tests can fail.** A test that passes on broken code is useless. For each behavior that changed, break the code on purpose, run its test and watch it fail:
    - One break per behavior, not per test. Cover the tests that came with the change as well as your new ones.
-   - Copy the file somewhere outside the repo first, and copy it back after. Don't use `git checkout` or `git stash`, which could drop uncommitted work. `git diff` has to match what it was before the break, and `cmp` has to show the restored file matches its copy, since `git diff` can't see untracked files.
+   - Copy the file somewhere outside the repo first, and copy it back after. Don't use `git checkout` or `git stash`, which could drop uncommitted work. `git diff` has to match what it was before the break, and `cmp` has to show the restored file matches its copy, since `git diff` can't see untracked files. Then delete the copy.
    - If the test still passes, it's too weak. Fix the test and try again.
    - Report each one with what was broken, the command and the failing line.
 8. **Update Task.md** — set `status: shipping` if all tests pass, or add a `## Test Failures` section if they don't.
@@ -82,4 +82,4 @@ This pattern applies to every test command.
 
 After tests pass and Task.md status is updated:
 
-⏭️ **READY FOR NEXT STAGE — delegate to `shipper` to commit, push, and create the PR.**
+⏭️ **READY FOR NEXT STAGE:** if the change shows on screen, delegate to `verifier` to try it in the app. Otherwise delegate to `shipper` to commit, push, and create the PR.

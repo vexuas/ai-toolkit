@@ -19,17 +19,19 @@ it runs the stages and never reviews its own building.
 | --- | --- |
 | Goes up to | Draft PR, with steps to check it by hand |
 | Model | Each agent's own, so don't pass one. Tidy uses `sonnet` |
-| Fix rounds | 2 each for Plan review, Test and Ship |
-| Screenshots and recordings | None |
+| Fix rounds | 2 each for Plan review, Test, Try it in the app and Ship |
+| Screenshots and recordings | Before and after pictures plus one captioned recording, when the change shows on screen |
 
 Plain words after the command win, for that run only: "stop before Ship", "start at Ship", "use
-opus to build", "with screenshots".
+opus to build", "without recording" (pictures only, so tell `verifier`), "without
+screenshots" (which skips stage 5).
 
 This run: $ARGUMENTS
 
 ## What the go covers
 
-Building, committing, pushing this branch and opening a draft PR. Don't ask again for any of it.
+Building, committing, pushing this branch, opening a draft PR and uploading the proof to its
+description. Don't ask again for any of it.
 
 Never post a review or a comment, merge, push the default branch, or change the PR's draft or ready
 state.
@@ -55,7 +57,17 @@ Take the first row that fits:
 | No log, but the work is there (Codex built it, say). `status` may still be `planning` | Compare the steps with the diff and untracked files, and commit what's there, by step where it splits cleanly. Then Build for the missing steps only, or Plan review if there are none |
 | Nothing built | Build |
 
-If a run was cut off during:
+Picking up any run, first clear what `verifier` left. The `## App check` section in `Task.md` lists
+what it made and edited. Clear each line not marked `(cleared)` and mark it, except a finished proof
+folder that the build log names:
+
+- Stop a PID only if it's still that process (same command and port). Remove a worktree with
+  `git worktree remove --force`, and remove listed containers, databases and rows.
+- Put files back from their backups before deleting temp folders. If more than the flag changed,
+  save the current file and undo just the flag.
+- Leave anything that isn't listed, since another build's can look just like ours.
+
+Then, if a run was cut off during:
 
 - **Build:** don't commit a half-done step as done. Build carries on from the first step without a
   commit.
@@ -63,9 +75,14 @@ If a run was cut off during:
   the last round in the build log.
 - **Test:** uncommitted non-test changes may be one of `tester`'s deliberate breaks. Save the diff
   outside the repo, restore those files from the last commit and run Test again.
+- **Try it in the app:** if a fix round had started here and the log has no line for its commit,
+  uncommitted changes are that fix, so finish and commit it, then run Test, `reviewer` if behaviour
+  changed, and `verifier`. Otherwise save the diff outside the repo and restore those files from the
+  last commit. Then carry on with Test if that line is there, or run the stage again if not.
 
 If the branch already has an open PR, Ship pushes to it instead of opening another. Only change its
-description if asked, or to add what's still broken. Read the live one first and keep what's there.
+description if asked, to add, swap or remove our proof, or to add what's still broken or couldn't
+be checked. Read the live one first and keep what's there.
 
 ## The build log
 
@@ -85,8 +102,9 @@ and the last commit. It's what survives a usage limit or a compacted conversatio
 | 2. Plan review | `reviewer`, fixes by `implementer` | Never | Verdict and fixes |
 | 3. Tidy | One fresh `general-purpose` agent | Only wording changed | One commit |
 | 4. Test | `tester` | Only wording changed | Committed tests, and proof they can fail |
-| 5. Ship | Coordinator, then `shipper` | Told to stop before it | Draft PR link |
-| 6. Check by hand | Coordinator, or `verify-branch-locally` for an app with a local stack | Nothing a person could see or run | Numbered steps |
+| 5. Try it in the app | `verifier` | Nothing changed on screen, or told to | works, broken or couldn't check, with a proof folder |
+| 6. Ship | Coordinator, then `shipper` | Told to stop before it | Draft PR link |
+| 7. Check by hand | Coordinator, or `verify-branch-locally` for an app with a local stack | Nothing a person could see or run | Numbered steps |
 
 Run them in order and wait for each one. Say one short line in chat as each finishes, and never
 guess the cost.
@@ -130,26 +148,49 @@ One pass over this branch's diff only. Behaviour stays the same, and the tests r
 
 - Tell `tester` to commit its tests, and to run the changed thing once for real where that's safe
   and local. Its tests come after Tidy, so pass on the Tidy rules too.
+- If the change shows on screen, tell it to leave opening the app to stage 5.
 - A bug goes back to `implementer`, who commits the fix before `tester` runs again.
 
-### 5. Ship
+### 5. Try it in the app
+
+A change can pass review and tests and still look broken, so `verifier` opens it and keeps proof.
+Give it the workspace path and let it pick what to check.
+
+- **broken** goes in the build log, with what was seen, before anything is fixed. Then it goes to
+  `implementer` as a fix round. Log its commit (`Fix round 1 committed: <sha>`), then run Test,
+  `reviewer` if behaviour changed, and `verifier` again.
+- **couldn't check** doesn't use a fix round or stop the run. Log why, give it to `shipper` for the
+  description, and put it near the top of the final report.
+- Put the result, commit and proof folder in the build log. If a later run finds the folder gone
+  and the proof isn't on the PR, or the screen changed since that commit, run the stage again.
+- A new run's proof replaces the old folder, so delete the old one.
+- Stopping before Ship? Keep the folder and give its path.
+
+### 6. Ship
 
 1. Run the project's full checks ourselves, and keep the command and result.
 2. `git status --porcelain` has to be empty, and every file the steps name has to be in the branch's
    diff.
 3. Give `shipper` the ticket from `Task.md`, this conversation or the brief, or say there is none.
+   Give it the proof folder and its table of files too, or why the app couldn't be checked.
 4. Local `HEAD` has to equal the PR's `headRefOid`, which catches a file left out of the push.
+   With proof, read the live description and check every file shows as an uploaded link, then
+   delete the folder and log that it was uploaded and deleted. If an upload failed, `shipper`
+   already retried, so don't try again: keep the folder and give its path in the report.
 5. Wait for CI with `gh pr checks <number> --watch`. It can find no checks right after a push, so
    look again. If the repo has no CI, say so in the report.
 6. If a check fails, here or in CI, see if it fails the same way on main (use a temporary worktree,
    don't switch branches). If it does, leave it alone and say so in the PR description and the
    report. If not, it goes back to `implementer` as a fix round. Push each fix and compare the
-   commits again.
+   commits again. If a fix changes the screen, run stage 5 again. Once that result is final, have
+   `shipper` swap in the new proof, or take the old one out if `verifier` couldn't check, then
+   repeat step 4.
 
-### 6. Check by hand
+### 7. Check by hand
 
 At most five numbered steps, each with what to do and what to see. Only include things that would
-look different on main. Hand screenshots over as files, never commit them.
+look different on main, and don't repeat what the proof already shows. Hand screenshots over as
+files, never commit them.
 
 ## When to stop
 
@@ -177,13 +218,16 @@ Smaller leftovers only go in the report.
 
 There's no user to ask, so report to the lead instead. Chat updates only go in the build log.
 
+Pieces of one job skip stage 5, since only the merged result is worth opening. Say so in the report,
+so the lead knows to run `verifier` on the job branch.
+
 ## Final report
 
 Keep it short, and only name checks that ran, with results:
 
 - the PR link, and what changed in a sentence or two
 - each stage, done or skipped and why
-- what Plan review and Test found, and what we did
+- what Plan review, Test and `verifier` found, and what we did
 - renames, and choices we made
 - anything left open
 - the steps to check it by hand

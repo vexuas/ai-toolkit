@@ -44,6 +44,6 @@ Preferences that apply in every project. A project's own `CLAUDE.md` wins where 
 
 The agents in the `personal-workflows` plugin run a feature in stages, with `Task.md` at the repo root as the hand-off between them:
 
-`planner` → `design-implementer` (if UI) → `implementer` or `step-implementer` → `reviewer` → `tester` → `shipper` → `pr-resolver`
+`planner` → `design-implementer` (if UI) → `implementer` or `step-implementer` → `reviewer` → `tester` → `verifier` (if it shows on screen) → `shipper` → `pr-resolver`
 
 They read lint, type-check and test commands from `Task.md`, the project's `CLAUDE.md`, `AGENTS.md` or its manifest scripts, so each project's `CLAUDE.md` should list them.

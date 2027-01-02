@@ -2,10 +2,12 @@
 
 My development workflow as a Claude Code plugin.
 
-**Feature pipeline** (agents, handing off through a git-ignored `Task.md`):
-`planner` → `design-implementer` (if there's a Figma design) → `implementer` or `step-implementer` → `reviewer` → `tester` → `shipper` → `pr-resolver`. `feature-builder` says which one comes next.
+We don't want to start every stage by hand, so a feature goes in through `/plan-only` with what we want built. Answer its questions, say go, and `build-plan` takes it to a draft PR. It stops there, so I can run `review-my-pr` when I want it. The defaults are at the top of `build-plan`, and plain words change them for one run, like `/build-plan use opus to build`.
 
-We kept pasting the same steps after every plan, so `build-plan` runs them all in one go. It stops at the draft PR, so I can run `review-my-pr` when I want it. The defaults are at the top of the skill, and plain words change them for one run, like `/build-plan use opus to build`.
+**Feature pipeline** (agents, handing off through a git-ignored `Task.md`), for when we only want one stage:
+`planner` → `design-implementer` (if there's a Figma design) → `implementer` or `step-implementer` → `reviewer` → `tester` → `verifier` (if it shows on screen) → `shipper` → `pr-resolver`.
+
+A change can pass review and tests and still look broken, so `verifier` opens the app and tries it. It takes before and after pictures, boxes the small changes in red and records the whole flow with captions. They all go in the PR description, then the local files get deleted. If an app is hard to start, running `/run-skill-generator` in that project helps.
 
 **Skills**
 
@@ -30,4 +32,4 @@ We end up giving the same corrections in different sessions, so `weekly-retro` l
 - It has to be a local task ("Only on this computer", or "Local"), since cloud ones can't see this laptop's transcripts.
 - Open that run's session to say yes or no to what it suggests.
 
-**Needs:** `gh` signed in, and lint, type-check and test commands listed in each project's `CLAUDE.md`. `design-implementer` also needs the Figma connector. `idea-shaper` needs the Notion connector to save, without it the brief stays in chat.
+**Needs:** `gh` signed in, and lint, type-check and test commands listed in each project's `CLAUDE.md`. `design-implementer` also needs the Figma connector. `verifier` needs Node and a `gh` new enough to have `--attach`. `idea-shaper` needs the Notion connector to save, without it the brief stays in chat.
