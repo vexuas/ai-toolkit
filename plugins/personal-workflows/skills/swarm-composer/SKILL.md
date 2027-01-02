@@ -92,7 +92,7 @@ Agent 1: short name
 | --- | --- |
 | Goal | What's true when it's finished |
 | You can't see | Background from this conversation, decisions and why, and anything needed from git-ignored files like `Task.md`, pasted in |
-| Your files | The branch to start (filled in with the starting commit at launch), then the files it may edit, or "read only" |
+| Your files | The worktree and branch (filled in at launch), then the files it may edit, or "read only" |
 | Leave alone | Files others own, shared files the lead edits, and anything not to change |
 | Agreed with others | Exact names and shapes shared between pieces, or "nothing shared" |
 | Done when | The exact command and the expected result, plus any install step a fresh checkout needs |
@@ -108,9 +108,10 @@ After the briefs, list:
 
 - any tickets that went elsewhere
 - the lead's own jobs
-- what the go covers: making the worktrees and planning. Approving a plan then covers building it,
-  committing and merging locally (say so if that includes the branch we're on now), pushing its
-  branch and opening the draft PR
+- what the go covers. For work that gets a plan, that's making the worktrees and planning, and
+  approving the plan covers the rest. Small jobs skip planning, so the go covers the rest too. The
+  rest is building, committing and merging locally (say so if that includes the branch we're on
+  now), pushing the branch and opening the draft PR
 
 Then stop and end the turn. Don't launch anything in the same turn.
 
@@ -127,9 +128,11 @@ are five of them.
   sentences, then the open decisions with AskUserQuestion.
 - If a ticket guards against something that might happen, first ask whether it ever has, with
   dropping the ticket as a choice.
-- Once a plan is approved, that agent starts building while we go through the next one.
+- Once a plan is approved, launch an `implementer` in that worktree to build it while we go through
+  the next one.
 
-Read-only work, small jobs and repeats of a change we've already checked skip this.
+Read-only work and small jobs skip this, so the go covers them to the end. For the same change many
+times, only the first piece gets a plan, and approving it covers the repeats too.
 
 With three or more agents, keep one private tracker artifact from launch: what needs the user at
 the top, then where each agent is. No buttons or inputs, answers come in chat. Keep chat updates to
@@ -143,8 +146,8 @@ For agents that edit:
    `git log --oneline <default branch on origin>..HEAD`. Find the default branch with
    `git symbolic-ref --short refs/remotes/origin/HEAD`, or use `origin/main` or `origin/master`
    when that isn't set. Ignore `.claude/worktrees/` in the status, those are agents' checkouts.
-2. If that turns up uncommitted work or commits of our own, tell the user before launching. The
-   agents' worktrees start from GitHub's default branch, so they miss both, pushed or not.
+2. Tell the user before launching if the agents would miss any of it. Worktrees never include
+   uncommitted work, and they only include our own commits if the starting commit in step 4 does.
 3. If the agents need uncommitted work, stop and ask the user to commit it, or to let us.
 4. Pick the starting commit:
    - **Pieces of one job** start from the job branch's latest commit. That's our current branch if
@@ -153,8 +156,9 @@ For agents that edit:
    - **Separate tickets** start from the default branch on origin. If they need our unpushed work,
      ask first.
 5. Make each worktree with `git worktree add -b <branch> <path> <commit>`, in a folder next to the
-   repo, and put its full path in "Your files". Every agent gets its own branch name, or one per
-   ticket if it has unrelated tiny tickets.
+   repo. Every agent gets its own branch name, or one per ticket if it has unrelated tiny tickets.
+   Put the full path in "Your files", and say it's the agent's workspace root: `Task.md`, every edit
+   and every git command belong there (`git -C <path>`), never in our own checkout.
 6. Launch without `isolation`, since a fresh worktree would miss the `Task.md`. Put the calls for
    one round in the same response so they run together.
 7. Tell each agent to commit on its own branch, never push, and report back rather than guess
