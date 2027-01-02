@@ -129,10 +129,11 @@ are five of them.
 - If a ticket guards against something that might happen, first ask whether it ever has, with
   dropping the ticket as a choice.
 - Once a plan is approved, launch a `general-purpose` agent in that worktree while we go through the
-  next one. Tell it the plan is approved and to run `build-plan` on it.
+  next one. Tell it the plan is approved, which ticket it's for, and to run `build-plan` on it.
   - **Separate tickets:** the lead first commits that ticket's shared lines (version number,
-    changelog) in its worktree, then the agent goes all the way to the draft PR. Keep shared files
-    out of the plan's steps.
+    changelog) in its worktree, and notes that commit in its `Task.md` as the lead's, so the plan
+    review leaves it alone. Then the agent goes all the way to the draft PR. Keep shared files out
+    of the plan's steps.
   - **Pieces of one job:** tell it to stop before Ship.
 
 Read-only work and small jobs skip this, so the go covers them to the end. For the same change many
@@ -166,9 +167,9 @@ For agents that edit:
 6. Launch without `isolation`, since a fresh worktree would miss the `Task.md`. Put the calls for
    one round in the same response so they run together.
 7. Tell each agent to commit on its own branch, never push, and report back rather than guess
-   when the brief doesn't cover something, since it can't ask the user. The one that does push is an
-   agent running `build-plan` on a separate ticket: it pushes its own branch and opens its own draft
-   PR.
+   when the brief doesn't cover something, since it can't ask the user. The exception is an
+   agent running `build-plan`. It only stops for the reasons that skill lists, and on a separate
+   ticket it pushes its own branch and opens its own draft PR.
 
 Agents that only read don't need a worktree or a branch. When the split is one agent, `planner`
 runs in our own checkout.
@@ -185,13 +186,14 @@ the new brief before trying again. Give the retry a new branch name, since the o
 - Check each agent only changed its own files: `git diff --name-only <starting commit>..<branch>`.
 - **Pieces of one job:** the lead merges each branch into the job branch, edits the shared files,
   and runs the project's full checks on the result. One branch, one PR.
-- **Separate tickets that went through `build-plan`:** the work is already reviewed and the draft is
-  open, so check the report and show the link.
-- **Separate tickets built without a plan:** work in each agent's own worktree, since git won't open
-  the same branch in two places. Add that ticket's lines to the shared files, commit, then run the
-  full checks there. One branch and one PR each. Tickets that touch the same files or build on each
-  other share a branch and PR, with a commit per ticket. Tickets grouped only because they're tiny
-  still get one each.
+- **Separate tickets:** one branch and one PR each. Tickets that touch the same files or build on
+  each other share one agent, branch and PR (and one `Task.md` if they're planned), with separate
+  commits per ticket. Tickets grouped only because they're tiny still get one each.
+  - **Went through `build-plan`:** the work is already reviewed and the draft is open, so check the
+    report and show the link.
+  - **Built without a plan:** work in each agent's own worktree, since git won't open the same branch
+    in two places. Add that ticket's lines to the shared files, commit, then run the full checks
+    there.
 - Then one fresh read-only agent per PR reviews the diff against the briefs. Fix what's real, in
   the same place the branch is open, and run the checks again.
 - Push each branch and open its PR as a draft, then show the links.
