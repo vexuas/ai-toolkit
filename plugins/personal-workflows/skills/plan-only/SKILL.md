@@ -10,10 +10,10 @@ Planner subagent to explore the codebase and plan this feature. The Planner writ
 Task.md at the workspace root — that is the ONLY file allowed to change
 until I approve the plan.
 
-The implementer reading Task.md may be Codex, which only sees AGENTS.md, not
-CLAUDE.md or other Claude-only instruction files. So Task.md must spell
-out any repo rules that apply to the change — e.g. a lint rule that must be fixed by
-refactoring and never silenced, the exact lint/type-check/test
+Any agent should be able to pick up Task.md and build from it without this conversation.
+Some of them (like Codex) only see AGENTS.md, not CLAUDE.md or other Claude-only
+instruction files. So Task.md must spell out any repo rules that apply to the change — e.g. a
+lint rule that must be fixed by refactoring and never silenced, the exact lint/type-check/test
 commands per touched project, and relevant frontend/backend conventions.
 
 After the Planner hands back Task.md:
@@ -25,7 +25,14 @@ Once Task.md reflects the agreed plan, STOP and wait. Do not use plan mode, and 
 implement, ship, or open a PR before I say go. Until then, stay strictly read-only on
 everything except Task.md.
 
-End by saying the plan is ready and where Task.md is. If I say go, build it in this session
-from Task.md, following the steps I give with the go. Only give a Codex command if I ask.
+End by saying the plan is ready, then give this handoff with the full path filled in. It's a
+plain prompt, so it works in whichever agent I paste it into:
+
+```text
+Implement the plan in <full path to Task.md>, step by step, in that folder. Don't re-plan. After each step run the checks it lists. Don't edit Task.md. If something in the plan doesn't match the code, stop and ask.
+```
+
+If I say go here instead, build it in this session from Task.md, following any steps I give
+with the go.
 
 Feature/ticket: $ARGUMENTS
