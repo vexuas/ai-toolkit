@@ -5,11 +5,14 @@ My development workflow as a Claude Code plugin.
 **Feature pipeline** (agents, handing off through a git-ignored `Task.md`):
 `planner` → `design-implementer` (if there's a Figma design) → `implementer` or `step-implementer` → `reviewer` → `tester` → `shipper` → `pr-resolver`. `feature-builder` says which one comes next.
 
+We kept pasting the same steps after every plan, so `build-plan` runs them all in one go. It stops at the draft PR, so I can run `review-my-pr` when I want it. The defaults are at the top of the skill, and plain words change them for one run, like `/build-plan use opus to build`.
+
 **Skills**
 
 | Skill | Use it to |
 | --- | --- |
 | `plan-only` | Plan a feature into `Task.md` and stop |
+| `build-plan` | Build an approved `Task.md` through to a draft PR |
 | `vexuas-review` | Review a PR or the current branch in my voice |
 | `review-my-pr` | Review a PR on GitHub. On mine it posts the review, on someone else's it leaves it pending for me to submit |
 | `verify-branch-locally` | Get hand-runnable steps that prove a branch works |
