@@ -147,64 +147,45 @@ export async function startRecording(browser, { file, width = 1440, height = 900
   };
 }
 
-// boxes: [{ locator } or { x, y, width, height }], each with a label when there are several.
-export async function savePicture(page, { file, boxes = [], crop }) {
-  const view = page.viewportSize();
-  const area = crop ?? { x: 0, y: 0, ...view };
+// Takes the full page. boxes: [{ locator } or { x, y, width, height }], measured from the top left of the page.
+export async function savePicture(page, { file, boxes = [] }) {
+  const scroll = await page.evaluate(() => ({ x: scrollX, y: scrollY }));
   const places = [];
-  for (const { locator, label, ...rect } of boxes) {
+  for (const { locator, ...rect } of boxes) {
     const place = locator ? await locator.boundingBox() : rect;
     if (!place) throw new Error(`Nothing on screen to box: ${locator}`);
-    places.push({ label, x: place.x - area.x, y: place.y - area.y, width: place.width, height: place.height });
+    places.push(locator ? { ...place, x: place.x + scroll.x, y: place.y + scroll.y } : place);
   }
-  const isOutside = (p) => p.x < 0 || p.y < 0 || p.x + p.width > area.width || p.y + p.height > area.height;
-  if (places.some(isOutside)) throw new Error('A box is outside the picture. Scroll to it or change the crop.');
-  const hasKey = places.length > 1;
-  if (hasKey && places.some((p) => !p.label)) throw new Error('Give every box a label when there are several.');
 
-  const picture = await page.screenshot({ clip: area, animations: 'disabled' });
+  const picture = await page.screenshot({ fullPage: true, animations: 'disabled' });
   const scale = await page.evaluate(() => devicePixelRatio);
-  const context = await page.context().browser().newContext({ viewport: { width: Math.ceil(area.width), height: 200 }, deviceScaleFactor: scale });
+  const context = await page.context().browser().newContext({ deviceScaleFactor: scale });
   const sheet = await context.newPage();
-  await sheet.setContent(`<!doctype html><meta charset="utf-8"><style>
-    * { box-sizing: border-box; margin: 0 }
-    #sheet { position: relative; width: ${area.width}px; font: 600 15px/1.3 system-ui, sans-serif; background: #fff }
-    img { display: block; width: 100%; height: ${area.height}px }
-    .box { position: absolute; border: 3px solid #dc2626; border-radius: 6px }
-    .number { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #dc2626; color: #fff; font-size: 13px }
-    .box .number { position: absolute; left: -12px; top: -12px }
-    #key { display: flex; flex-wrap: wrap; gap: 10px 24px; padding: 16px 20px; border-top: 1px solid #d4d4d8; color: #18181b }
-    #key > div { display: flex; align-items: center; gap: 8px }
+  await sheet.setContent(`<!doctype html><style>
+    body { margin: 0 }
+    #sheet { position: relative; width: max-content; overflow: hidden }
+    img { display: block }
+    .box { position: absolute; box-sizing: border-box; border: 3px solid #dc2626; border-radius: 6px }
   </style><div id="sheet"><img src="data:image/png;base64,${picture.toString('base64')}"></div>`);
   await sheet.evaluate(
-    ({ places, hasKey, width, height }) => {
-      const sheet = document.querySelector('#sheet');
-      const add = (parent, className, text = '') => {
-        const element = document.createElement('div');
-        element.className = className;
-        element.textContent = text;
-        return parent.appendChild(element);
-      };
-      const key = hasKey && add(sheet, '');
-      if (key) key.id = 'key';
-      places.forEach((place, index) => {
-        const box = add(sheet, 'box');
+    async ({ places, scale }) => {
+      const image = document.querySelector('img');
+      await image.decode();
+      const width = image.naturalWidth / scale;
+      const height = image.naturalHeight / scale;
+      image.style.width = `${width}px`;
+      for (const place of places) {
         const left = Math.max(0, place.x - 6);
         const top = Math.max(0, place.y - 6);
-        box.style.left = `${left}px`;
-        box.style.top = `${top}px`;
-        box.style.width = `${Math.min(width, place.x + place.width + 6) - left}px`;
-        box.style.height = `${Math.min(height, place.y + place.height + 6) - top}px`;
-        if (!key) return;
-        const number = add(box, 'number', index + 1);
-        if (left < 12) number.style.left = '0';
-        if (top < 12) number.style.top = '0';
-        const row = add(key, '');
-        add(row, 'number', index + 1);
-        add(row, '', place.label);
-      });
+        const right = Math.min(width, place.x + place.width + 6);
+        const bottom = Math.min(height, place.y + place.height + 6);
+        if (right <= left || bottom <= top) throw new Error('A box is outside the page');
+        const box = document.querySelector('#sheet').appendChild(document.createElement('div'));
+        box.className = 'box';
+        Object.assign(box.style, { left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px` });
+      }
     },
-    { places, hasKey, width: area.width, height: area.height },
+    { places, scale },
   );
   await sheet.locator('#sheet').screenshot({ path: file });
   await context.close();

@@ -64,7 +64,7 @@ import { startRecording, savePicture, saveStills } from '<plugin>/scripts/captur
 
 const browser = await chromium.launch();
 
-await savePicture(page, { file, boxes: [{ locator }], crop: { x, y, width, height } }); // boxes and crop are optional
+await savePicture(page, { file, boxes: [{ locator }] }); // boxes are optional
 
 const recording = await startRecording(browser, { file: 'demo.webm' }); // also width, height, contextOptions
 await recording.open(beforeURL, 'Before', 'Packets can only be counted by hand.');
@@ -85,10 +85,10 @@ await saveStills(browser, { file: 'demo.webm', folder: stillsFolder }); // a fol
 
 **Pictures**
 
-- Same window size, data, scroll position and crop on both sides, so the change is the only difference.
+- Always the full page, never cropped. Same window size and data on both sides, so the change is the only difference.
 - Box what changed when it's easy to miss, in the same place on both. If the thing isn't there in the before, box where it would be with `{ x, y, width, height }`.
-- With several boxes, give each one a `label`, the same on both sides. They get numbers and a key underneath.
-- Leave an obvious change unmarked, and crop in close on a tiny one.
+- Plain boxes are the only thing to add. No numbers, labels or legend, since they'd look like part of the app.
+- Leave an obvious change unmarked.
 
 **Check it all.** Open every picture, and the recording's stills. A blank page, a stale page, a box around the wrong thing or anything private isn't proof. If the recording won't work after two tries, hand over the pictures and say why there isn't one.
 
