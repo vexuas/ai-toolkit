@@ -91,6 +91,9 @@ and the last commit. It's what survives a usage limit or a compacted conversatio
 Run them in order and wait for each one. Say one short line in chat as each finishes, and never
 guess the cost.
 
+In every stage, if a fix changes behaviour, run `reviewer` on it again. Read any other fix ourselves,
+and Tidy's commit too.
+
 "Only wording" means docs, comments or copy. A skill or agent prompt isn't wording, and trying it
 for real is its test.
 
@@ -107,7 +110,6 @@ the final lint, and never push.
 - Write the rest under `## Review findings` in `Task.md` first, so they survive a cut-off.
 - Send them all to `implementer` at once. Say the steps are built and only these need fixing, as
   their own commit.
-- Run `reviewer` again only if a fix changed behaviour. Otherwise read the fix ourselves.
 - If the work has no red-green evidence, tell `reviewer` that Test proves the tests later, so it
   shouldn't revert anything or report the missing evidence.
 
