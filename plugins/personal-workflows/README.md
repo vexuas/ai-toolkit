@@ -30,4 +30,4 @@ We end up giving the same corrections in different sessions, so `weekly-retro` l
 - It has to be a local task ("Only on this computer", or "Local"), since cloud ones can't see this laptop's transcripts.
 - Open that run's session to say yes or no to what it suggests.
 
-**Needs:** `gh` signed in, and lint, type-check and test commands listed in each project's `CLAUDE.md`. `design-implementer` also needs the Figma connector.
+**Needs:** `gh` signed in, and lint, type-check and test commands listed in each project's `CLAUDE.md`. `design-implementer` also needs the Figma connector. `verifier` needs Node if a project has no browser tool of its own, and a `gh` new enough to have `--attach`.
