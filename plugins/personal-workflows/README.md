@@ -11,6 +11,7 @@ We kept pasting the same steps after every plan, so `build-plan` runs them all i
 
 | Skill | Use it to |
 | --- | --- |
+| `idea-shaper` | Turn a few-word idea into a one-page brief, and save it to Notion only on my yes |
 | `plan-only` | Plan a feature into `Task.md` and stop |
 | `build-plan` | Build an approved `Task.md` through to a draft PR |
 | `vexuas-review` | Review a PR or the current branch in my voice |
@@ -28,4 +29,4 @@ We end up giving the same corrections in different sessions, so `weekly-retro` l
 - It has to be a local task ("Only on this computer", or "Local"), since cloud ones can't see this laptop's transcripts.
 - Open that run's session to say yes or no to what it suggests.
 
-**Needs:** `gh` signed in, and lint, type-check and test commands listed in each project's `CLAUDE.md`. `design-implementer` also needs the Figma connector.
+**Needs:** `gh` signed in, and lint, type-check and test commands listed in each project's `CLAUDE.md`. `design-implementer` also needs the Figma connector. `idea-shaper` needs the Notion connector to save, without it the brief stays in chat.
