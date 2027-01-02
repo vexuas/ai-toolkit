@@ -75,7 +75,8 @@ Make it at `$(mktemp -d)/<name>` so the package name comes out right, and instal
 5. Scripts: `lint` is `oxlint --deny-warnings` (plain `oxlint` passes on warnings), `typecheck` is
    `tsc -b` and `test` is `vitest run` (plain `vitest` can sit in watch mode and hang an agent).
 6. In `vite.config.ts`, import `defineConfig` from `vitest/config` and set
-   `test: { environment: 'jsdom' }`.
+   `test: { environment: 'jsdom', globals: true }`. Without globals, Testing Library doesn't clean
+   up between tests.
 7. `src/App.test.tsx` renders the page and looks for the project's name as a heading.
 
 **Bot:**
@@ -137,8 +138,9 @@ yes to the setup, still show all this, then carry on.
 2. If the folder has no `.git` of its own, `git init -b main`. An empty repo on another branch gets
    `git symbolic-ref HEAD refs/heads/main`.
 3. `npm ci`, then run the checks again.
-4. One commit, "chore: Start the project". Stage the files by name, and keep a brief out of it
-   unless asked, since it may be private.
+4. A brief in the folder may be private, so unless they want it committed, add its path (like
+   `/brief.md`) to `.git/info/exclude`, and don't name it in any file we write.
+5. One commit, "chore: Start the project", staging the files by name.
 
 ## 10. GitHub is a separate yes
 
@@ -149,7 +151,7 @@ Without it, say CI hasn't run yet and `shipper` needs the remote first.
 ## 11. Finish
 
 Say where it is, how to run it, what passed, what wasn't checked, what was left out, and that
-`/plan-only` is next, for the first feature. For a Discord bot, add how to see it live: make an app
+`/plan-only` is next, for the first feature. If we excluded a brief, say so. For a Discord bot, add how to see it live: make an app
 in Discord's developer portal, invite it, put the token in `.env` ourselves, run `npm run dev` and
 try `/about`. Delete the temp folder once the project is copied over. If we're still waiting for the
 yes, keep it and say where it is.
