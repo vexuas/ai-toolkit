@@ -115,13 +115,14 @@ One pass over this branch's diff only. Behaviour stays the same, and the tests r
 - Remove comments that don't earn their place.
 - Fix tests that only restate the code.
 - Reuse helpers that already exist.
-- Fix unclear names without asking, and list the renames. Leave names the plan or another piece
-  relies on.
+- Remove return values nobody uses.
+- Fix unclear names, and any name that means two different things. Don't ask, just list the renames.
+  Leave names the plan or another piece relies on.
 
 ### 4. Test
 
 - Tell `tester` to commit its tests, and to run the changed thing once for real where that's safe
-  and local.
+  and local. Its tests come after Tidy, so pass on the Tidy rules too.
 - A bug goes back to `implementer`, who commits the fix before `tester` runs again.
 
 ### 5. Ship
