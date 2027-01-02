@@ -4,13 +4,14 @@ Preferences that apply in every project. A project's own `CLAUDE.md` wins where 
 
 ## Writing
 
-- Casual, direct, plain language, framed as "we". No em dashes: use commas, parentheses or two sentences.
+- Casual, direct, plain language. "We" is fine, just not in every line. No em dashes: use commas, parentheses or two sentences.
 - Bullets when listing several points. No jargon the reader has not used themself.
-- PR description: one Summary. One sentence on why the PR exists, three or four short bullets, one line of caveats, one line of checks.
-- Open a PR description with the problem, then say what changes.
-- Write PR bullets as full sentences about what someone can now do, not clipped fragments.
+- PR description: write it like we're explaining the change to someone who hasn't seen the ticket, and keep it short. Up to three short paragraphs under `## Summary` (one is enough for a small change): a bit of background, then the problem, then what this PR changes, with each sentence leading into the next.
+- Use bullets or a table in a PR only where they make the details easier to scan. Write full sentences and don't start them all the same way.
+- If there's something the reviewer should watch out for, say it in a sentence or two at the end of the summary, with no heading of its own.
+- No list of checks in a PR. Mention testing only when it helps the reviewer, like something we couldn't test.
 - PR titles start with a capital after the prefix, like "feat: Show closed items in Activity".
-- Never narrate how a change came to be, and never claim a check that was not run.
+- Never narrate how a change came to be (what led us to need it is fine), and never claim a check that was not run.
 - Re-read a live PR body before rewriting it and keep the author's own edits.
 - Review comments: questions for real challenges, "let's" plus the reason for conventions, nit tags, short, and end on the point with no reassuring tail.
 - Ticket and issue titles are one short action, no "and" lists.

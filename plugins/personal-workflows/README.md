@@ -11,7 +11,7 @@ My development workflow as a Claude Code plugin.
 | --- | --- |
 | `plan-only` | Plan a feature into `Task.md` and stop |
 | `vexuas-review` | Review a PR or the current branch in my voice |
-| `review-my-pr` | Review my own PR and leave the result as a pending review |
+| `review-my-pr` | Review a PR on GitHub. On mine it posts the review, on someone else's it leaves it pending for me to submit |
 | `verify-branch-locally` | Get hand-runnable steps that prove a branch works |
 | `worktree-cleanup` | Find stale worktrees and branches, delete only what I approve |
 | `swarm-composer` | Decide between one agent and several, with a brief for each, and launch only on my go |

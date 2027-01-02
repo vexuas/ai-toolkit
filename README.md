@@ -55,6 +55,8 @@ claude plugin marketplace update vexuas-plugins
 claude plugin update personal-workflows@vexuas-plugins
 ```
 
+This only updates the plugin. If `laptop-setup/CLAUDE.md` changed, compare it with `~/.claude/CLAUDE.md` and copy the changes over by hand, or the old rules stay.
+
 Then restart Claude Code. Auto-update is off by default, you can turn it on in `/plugin` > Marketplaces.
 
 ## Change the plugin

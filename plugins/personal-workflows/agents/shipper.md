@@ -19,7 +19,8 @@ You are the Shipper agent for this repository. You handle the final step of the 
 5. **Stage and commit** — if there are uncommitted changes:
    - `git add -A`
    - Generate a commit message: `git commit -m "<type>: <concise description>" 2>&1 | cat`
-   - Use conventional commit types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`. Scope is optional: use `<type>: <description>` (e.g., `fix: handle null user ids`) or `<type>(<scope>): <description>` (e.g., `feat(api): add usage stats endpoint`).
+   - Start the description with a capital, like the PR title.
+   - Use conventional commit types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`. Scope is optional: use `<type>: <description>` (e.g., `fix: Handle null user ids`) or `<type>(<scope>): <description>` (e.g., `feat(api): Add usage stats endpoint`).
 6. **Push the branch** — confirm once more that `git branch --show-current` is not the default branch, then `git push -u origin HEAD --force-with-lease 2>&1 | cat`
 7. **Create draft PR** using the file-based approach below.
 8. **Update Task.md** — set `status: shipping`.
@@ -44,15 +45,34 @@ The `2>&1 | cat` on every `gh` command forces non-interactive mode and prevents 
 
 ## PR Description Quality
 
-- **Title:** imperative mood, under 72 characters, describes the user-facing change. Include the ticket if provided: `feat: add usage stats endpoint [ABC-123]`
-- **Body:** one `## Summary` section, nothing else:
-  - one sentence on why the PR exists
-  - three or four short bullets on what it does
-  - one line of caveats (out-of-scope items or known limitations), if there are any
-  - one line of checks, naming only the ones that were actually run
+Write it like we're explaining the change to someone who hasn't seen the ticket, and keep it short.
+
+- **Title:** imperative mood, under 72 characters, describes the user-facing change, with a capital after the prefix. Include the ticket if provided: `feat: Add usage stats endpoint - ABC-123`
+- **Summary:** up to three short paragraphs under `## Summary`, and one is enough for a small change. Start with a bit of background, then the problem, then what this PR changes. Each sentence should lead into the next.
+- **Background:** take it from `Task.md`, the ticket or what the user told you. If there isn't any, start with the problem. Never make up a story or an opinion.
+- **Bullets or a table:** only where they make the details easier to scan. Write full sentences and don't start them all the same way.
+- **Warnings:** if there's something the reviewer should watch out for, like limits, risks or work left for later, say it in a sentence or two at the end of the summary, with no heading of its own.
+- **Testing:** no list of checks. Mention testing only when it helps the reviewer, like something we couldn't test, and never claim a check that was not run.
 - **Ticket:** if provided, end with `Closes ABC-123` or `Relates to ABC-123` (`Closes #123` for a GitHub issue).
-- **Tone:** casual, direct, plain language. No em dashes. Don't narrate how the change came to be.
+- **Tone:** casual, direct, plain language. "We" is fine, just not in every line. No em dashes. Don't narrate how the change came to be (what led us to need it is fine).
 - If the repo has `.github/pull_request_template.md`, read it and follow its format exactly instead.
+
+Here's a made-up example. Follow how it flows, don't copy its phrases:
+
+```markdown
+## Summary
+
+Most people open a recipe in the kitchen, which is often where the wifi is worst. The page needs a connection every time, so if it drops halfway through cooking, the recipe goes with it.
+
+To fix that, opening a recipe now saves a copy on the phone. The copy loads when there's no connection, and updates itself the next time there is one.
+
+- **Only the last 50 are kept.** After that, the oldest one makes room for the new one.
+- **Photos are saved smaller.** They still look fine on a phone and take up far less space.
+
+Shopping lists still need a connection. I also couldn't try this on an older Android phone, so that's the one to check before merging.
+
+Relates to ABC-123
+```
 
 ## Rules
 

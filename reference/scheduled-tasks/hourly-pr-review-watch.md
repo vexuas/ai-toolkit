@@ -4,7 +4,7 @@
 - **Model:** the strongest available, high effort
 - **Needs:** `gh` signed in as you, the `vexuas-review` skill, the Agent tool for parallel reviews
 - **State:** `_pr-review/state.json` and `_pr-review/reviews/`, owned by the helper script
-- **Helper script (included):** `board.py`, next to this file. It owns the state file and every lifecycle rule: which stage a PR is in, when to re-review, when to park, when to expire. Standard library only, plus the `gh` CLI. The part that turns a review file into a pending GitHub review is also in `skills/review-my-pr/post_pending.py`, on its own.
+- **Helper script (included):** `board.py`, next to this file. It owns the state file and every lifecycle rule: which stage a PR is in, when to re-review, when to park, when to expire. Standard library only, plus the `gh` CLI. `skills/review-my-pr/post_review.py` started from the same code, but it has a newer layout for the main comment and publishes reviews on your own PRs.
 
 To set it up: copy `board.py` to `~/.claude/scheduled-tasks/hourly-pr-review-watch/`, edit the config block at its top (`MAIN_REPO`, `ME`, and optionally `NEVER_AUTO_PARK_AUTHORS` and `FRONTEND_PREFIXES`), then create the state file with `mkdir -p ~/.claude/scheduled-tasks/_pr-review && echo '{"prs": {}}' > ~/.claude/scheduled-tasks/_pr-review/state.json`. Setting `BOARD_ROOT` points it at another folder, which is how to rehearse against a copy of the state.
 
