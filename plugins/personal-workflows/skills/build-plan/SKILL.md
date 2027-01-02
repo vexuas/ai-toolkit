@@ -101,7 +101,10 @@ the final lint, and never push.
 
 ### 2. Plan review
 
-- Write the findings under `## Review findings` in `Task.md` first, so they survive a cut-off.
+- If there's a ticket, give `reviewer` its text too, with any agreed wording. Anything that differs
+  from it is a finding, unless the plan says why.
+- Check each finding against the code ourselves. Drop the wrong ones and say why in the build log.
+- Write the rest under `## Review findings` in `Task.md` first, so they survive a cut-off.
 - Send them all to `implementer` at once. Say the steps are built and only these need fixing, as
   their own commit.
 - Run `reviewer` again only if a fix changed behaviour. Otherwise read the fix ourselves.
@@ -112,8 +115,10 @@ the final lint, and never push.
 
 One pass over this branch's diff only. Behaviour stays the same, and the tests run again after.
 
-- Remove comments that don't earn their place.
-- Fix tests that only restate the code.
+- Delete comments, unless someone would likely break the code without one. Keep those to a line or
+  two. Docstrings that only repeat a name go too.
+- If a comment excuses a workaround, fix the workaround. If we can't, put it in the final report.
+- Fix tests that only restate the code, remove duplicates and merge near-identical ones.
 - Reuse helpers that already exist.
 - Remove return values nobody uses.
 - Fix unclear names, and any name that means two different things. Don't ask, just list the renames.
@@ -134,7 +139,10 @@ One pass over this branch's diff only. Behaviour stays the same, and the tests r
 4. Local `HEAD` has to equal the PR's `headRefOid`, which catches a file left out of the push.
 5. Wait for CI with `gh pr checks <number> --watch`. It can find no checks right after a push, so
    look again. If the repo has no CI, say so in the report.
-6. A failure goes back to `implementer` as a fix round. Push each fix and compare the commits again.
+6. If a check fails, here or in CI, see if it fails the same way on main (use a temporary worktree,
+   don't switch branches). If it does, leave it alone and say so in the PR description and the
+   report. If not, it goes back to `implementer` as a fix round. Push each fix and compare the
+   commits again.
 
 ### 6. Check by hand
 
