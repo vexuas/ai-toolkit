@@ -5,10 +5,9 @@ argument-hint: "[ticket ID + feature description]"
 disable-model-invocation: true
 ---
 
-Use the feature-builder agent to guide you on how to use subagents, then use the
-Planner subagent to explore the codebase and plan this feature. The Planner writes
-Task.md at the workspace root — that is the ONLY file allowed to change
-until I approve the plan.
+Use the `planner` agent to explore the codebase and plan this feature. It writes
+Task.md at the workspace root, which is the ONLY file allowed to change until I approve
+the plan.
 
 Any agent should be able to pick up Task.md and build from it without this conversation.
 Some of them (like Codex) only see AGENTS.md, not CLAUDE.md or other Claude-only
