@@ -83,8 +83,8 @@ and the last commit. It's what survives a usage limit or a compacted conversatio
 | --- | --- | --- | --- |
 | 1. Build | `implementer` (after `design-implementer` if `Task.md` has a Figma link) | Every step is built | A commit per step, evidence lines in `Task.md` |
 | 2. Plan review | `reviewer`, fixes by `implementer` | Never | Verdict and fixes |
-| 3. Test | `tester` | Only wording changed | Committed tests, and proof they can fail |
-| 4. Tidy | One fresh `general-purpose` agent | Only wording changed | One commit |
+| 3. Tidy | One fresh `general-purpose` agent | Only wording changed | One commit |
+| 4. Test | `tester` | Only wording changed | Committed tests, and proof they can fail |
 | 5. Ship | Coordinator, then `shipper` | Told to stop before it | Draft PR link |
 | 6. Check by hand | Coordinator, or `verify-branch-locally` for an app with a local stack | Nothing a person could see or run | Numbered steps |
 
@@ -105,16 +105,10 @@ the final lint, and never push.
 - Send them all to `implementer` at once. Say the steps are built and only these need fixing, as
   their own commit.
 - Run `reviewer` again only if a fix changed behaviour. Otherwise read the fix ourselves.
-- If the work has no red-green evidence, tell `reviewer` that Test comes next and proves the tests,
-  so it shouldn't revert anything or report the missing evidence.
+- If the work has no red-green evidence, tell `reviewer` that Test proves the tests later, so it
+  shouldn't revert anything or report the missing evidence.
 
-### 3. Test
-
-- Tell `tester` to commit its tests, and to run the changed thing once for real where that's safe
-  and local.
-- A bug in the code goes back to `implementer`, then `tester` again.
-
-### 4. Tidy
+### 3. Tidy
 
 One pass over this branch's diff only. Behaviour stays the same, and the tests run again after.
 
@@ -123,6 +117,12 @@ One pass over this branch's diff only. Behaviour stays the same, and the tests r
 - Reuse helpers that already exist.
 - Fix unclear names without asking, and list the renames. Leave names the plan or another piece
   relies on.
+
+### 4. Test
+
+- Tell `tester` to commit its tests, and to run the changed thing once for real where that's safe
+  and local.
+- A bug goes back to `implementer`, who commits the fix before `tester` runs again.
 
 ### 5. Ship
 
