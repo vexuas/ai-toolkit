@@ -196,6 +196,10 @@ the new brief before trying again. Give the retry a new branch name, since the o
     there.
 - Then one fresh read-only agent per PR reviews the diff against the briefs. Fix what's real, in
   the same place the branch is open, and run the checks again.
+- **Pieces of one job that show on screen:** the pieces skipped opening the app, so after those fixes
+  run `verifier` once on the job branch. Fix what's broken and run it again. Then have `shipper` open
+  the draft with the proof folder and captions, or with why it couldn't be checked. Once the pictures
+  are on the PR, delete the folder.
 - Push each branch and open its PR as a draft, then show the links.
 - Skip the review and push steps above for separate tickets that went through `build-plan`, so
   nothing is reviewed or opened twice.

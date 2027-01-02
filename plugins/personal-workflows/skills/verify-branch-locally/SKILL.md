@@ -139,9 +139,10 @@ description, and say the folder gets deleted afterwards. Only upload after a yes
 the test files from step 6. Uploads can't be counted on to be deletable, so open each one
 first and check nothing private is in it.
 
-- Read the live description (`gh pr view --json body --jq .body`), save it to `body.md` in
-  the folder and add each picture as `![caption](./after.png)`, leaving the rest as it is. If
-  the read fails, stop there, since editing from an empty file would wipe the description.
+- Save the live description with `gh pr view --json body --jq .body > <folder>/body.md`. Leave
+  out `2>&1`, since that would put `gh`'s hints in the description. If it fails, stop there,
+  since editing from an empty file would wipe the description.
+- Add each picture to that file as `![caption](./after.png)`, leaving the rest as it is.
 - From the repo, run `gh pr edit --body-file` with one `--attach` per file, all with full
   paths. Each `./` link becomes the uploaded one.
 - Check the live PR. If a file never uploaded, take out its `./` link with another
