@@ -64,14 +64,19 @@ If a run was cut off during:
   the last round in the build log.
 - **Test:** uncommitted non-test changes may be one of `tester`'s deliberate breaks. Save the diff
   outside the repo, restore those files from the last commit and run Test again.
-- **Try it in the app:** uncommitted changes may be a flag `verifier` switched, and its temporary
-  worktree of main may be left over. Remove only a worktree this stage made (detached at the merge
-  base, in a temp folder). Save the diff outside the repo, restore those files from the last commit
-  and run the stage again.
+- **Try it in the app:** `verifier` lists what it made and edited under `## App check` in
+  `Task.md`. Clear what isn't marked `(cleared)` and mark it, putting files back from their backups
+  before deleting temp folders. Leave any worktree, process or folder that isn't listed, since
+  another build's can look just like ours. Stop a PID only if it's still that process (same command and port), and
+  remove a worktree with `git worktree remove --force`. Then:
+  - If a fix round had started here, uncommitted changes are that fix. Finish and commit it, then
+    run Test, `reviewer` if behaviour changed, and `verifier`.
+  - If not, save any diff that's left outside the repo, restore those files from the last commit
+    and run the stage again.
 
 If the branch already has an open PR, Ship pushes to it instead of opening another. Only change its
-description if asked, to add or swap proof, or to add what's still broken or couldn't be checked.
-Read the live one first and keep what's there.
+description if asked, to add, swap or remove our proof, or to add what's still broken or couldn't
+be checked. Read the live one first and keep what's there.
 
 ## The build log
 
@@ -145,13 +150,16 @@ One pass over this branch's diff only. Behaviour stays the same, and the tests r
 A change can pass review and tests and still look broken, so `verifier` opens it and keeps proof.
 Give it the workspace path and let it pick what to check.
 
-- **broken** goes to `implementer` as a fix round. Then run Test again, `reviewer` if behaviour
-  changed, and `verifier` again.
+- **broken** goes in the build log, with what was seen, before anything is fixed. Then it goes to
+  `implementer` as a fix round, followed by Test again, `reviewer` if behaviour changed, and
+  `verifier` again.
 - **couldn't check** doesn't use a fix round or stop the run. Log why, give it to `shipper` for the
   description, and put it near the top of the final report.
-- Put the result, commit and proof folder in the build log. If a later run finds the folder gone,
-  or the screen changed since that commit, run the stage again.
-- A new round's proof replaces the old folder, so delete the old one.
+- Put the result, commit and proof folder in the build log. If a later run finds the folder gone
+  and the proof isn't on the PR, or the screen changed since that commit, run the stage again.
+- A new run's proof replaces the old folder, so delete the old one.
+- If the PR is already open, have `shipper` swap in the new proof, or take the old one out if this
+  run couldn't check. Then do Ship's step 4 again.
 - Stopping before Ship? Keep the folder and give its path.
 
 ### 6. Ship
@@ -163,14 +171,14 @@ Give it the workspace path and let it pick what to check.
    Give it the proof folder and captions too, or why the app couldn't be checked.
 4. Local `HEAD` has to equal the PR's `headRefOid`, which catches a file left out of the push.
    With proof, read the live description and check every file shows as an uploaded link, then
-   delete the folder. If an upload failed, keep it and give its path in the report.
+   delete the folder and log that it was uploaded and deleted. If an upload failed, keep it and
+   give its path in the report.
 5. Wait for CI with `gh pr checks <number> --watch`. It can find no checks right after a push, so
    look again. If the repo has no CI, say so in the report.
 6. If a check fails, here or in CI, see if it fails the same way on main (use a temporary worktree,
    don't switch branches). If it does, leave it alone and say so in the PR description and the
    report. If not, it goes back to `implementer` as a fix round. Push each fix and compare the
-   commits again. If a fix changes the screen, run `verifier` again and have `shipper` swap the
-   old proof.
+   commits again. If a fix changes the screen, run stage 5 again.
 
 ### 7. Check by hand
 

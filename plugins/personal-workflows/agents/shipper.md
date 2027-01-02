@@ -46,15 +46,20 @@ The `2>&1 | cat` on every `gh` command forces non-interactive mode and prevents 
 
 ## Proof
 
-We put pictures of the change in the description, so a reviewer sees it without running it. This only applies when we're given a proof folder and captions.
+We put pictures of the change in the description, so a reviewer sees it without running it. This applies when we're given a proof folder and captions, or told the change couldn't be checked.
 
 - Write `body.md` in the proof folder itself, since paths in it are read from that file's folder. Still run `gh` from the repo, with full paths for `--body-file` and `--attach`.
 - Show each image as `![caption](./after.png)`. A video goes alone in its own paragraph as `![](./demo.webm)`, with its caption in the sentence before.
 - They go after the summary and before the ticket line, with a short sentence on what they show. If the repo's PR template has a screenshots section, use that.
 - **New PR:** add one `--attach "<proof folder>/after.png"` per file to the `gh pr create --draft` command.
-- **Open PR:** read the live description first (`gh pr view --json body --jq .body`), keep the author's edits and replace any old pictures. Then run `gh pr edit` with `--body-file` and the same `--attach` flags.
-- **If the command fails:** look for the PR before doing anything else, since it may exist with some uploads missing. Never run `gh pr create` twice. Retry only the missing files, once: save the live description to `body.md`, then `gh pr edit` with it and `--attach` for just those. `2>&1 | cat` hides the exit code, so go by the live description.
+- **Open PR:** read the live description first (`gh pr view --json body --jq .body`) and keep the author's edits. Our old pictures are the ones whose links are listed under `## Proof on the PR` in `Task.md`, so swap only those. Any other picture stays, including one we can't tell about. Then run `gh pr edit` with `--body-file` and the same `--attach` flags.
+- **Open PR, couldn't check:** take our old pictures out and say why, with or without a proof folder. Without one, write `body.md` in a fresh `mktemp -d` folder.
+- **If the create or edit fails:** look for the PR before doing anything else. `2>&1 | cat` hides the exit code, so go by what GitHub says.
+  - The PR exists: never run `gh pr create` again. Save the live description to `body.md`, then `gh pr edit` once with `--attach` for just the missing files.
+  - The check worked and shows no PR: create it once more with no `--attach`, from a copy of `body.md` without the `./` links. Then try the files once, with `gh pr edit` and the original `body.md`.
+  - The check failed too, or something is still missing after that: stop and report it.
 - Read the description back. No `./` picture links should be left, so take out any whose file never uploaded and say which.
+- List the uploaded links under `## Proof on the PR` in `Task.md`, in place of any old ones, so we know later which pictures are ours.
 - Leave the folder for the coordinator to delete. When we're run alone, give its path.
 
 ## PR Description Quality
@@ -93,7 +98,7 @@ Relates to ABC-123
 
 - Follow the repository's PR template format exactly when it has one.
 - **Never commit to or push the default branch.**
-- Do not modify source code — only git operations, temp file creation, and Task.md status.
+- Do not modify source code. Only git operations, temp files, and the status and proof links in `Task.md`.
 - **Always create as draft PR.** Never create a ready-for-review PR.
 - **Always use file-based PR body** (`--body-file`). Never use inline `--body`.
 - **Always pipe `gh` commands through `2>&1 | cat`** to defeat TTY detection.

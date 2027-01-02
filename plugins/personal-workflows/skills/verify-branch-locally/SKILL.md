@@ -135,14 +135,18 @@ distinguishable from a rendering or filtering issue.
 ## 9. Attach and clean up
 
 Once the user says they're done, offer to add their screenshots and recordings to the PR
-description. Only upload after a yes, and never the test files from step 6. Uploads can't
-be counted on to be deletable, so open each one first and check nothing private is in it.
+description, and say the folder gets deleted afterwards. Only upload after a yes, and never
+the test files from step 6. Uploads can't be counted on to be deletable, so open each one
+first and check nothing private is in it.
 
 - Read the live description (`gh pr view --json body --jq .body`), save it to `body.md` in
   the folder and add each picture as `![caption](./after.png)`, leaving the rest as it is.
 - From the repo, run `gh pr edit --body-file` with one `--attach` per file, all with full
   paths. Each `./` link becomes the uploaded one.
-- Check the live PR shows every file, then delete the folder. If one is missing, keep it.
+- Check the live PR. If a file never uploaded, take out its `./` link with another
+  `gh pr edit`, and say which.
+- Delete the folder only if every screenshot and recording is on the PR. Otherwise keep it and
+  give its path.
 
 If there's no PR or they say no, leave the folder and give its path. Never delete anything
 outside that folder.
