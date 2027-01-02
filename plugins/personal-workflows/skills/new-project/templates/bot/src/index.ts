@@ -20,4 +20,9 @@ client.on(Events.InteractionCreate, async (interaction) => {
   }
 });
 
+// Without this, one failed reply stops the whole bot.
+client.on(Events.Error, (error) => {
+  console.error(error);
+});
+
 await client.login(token);
