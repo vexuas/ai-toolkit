@@ -44,7 +44,7 @@ If there's nothing to compare (a brand new page) or main won't start, only take 
 - A fresh `mktemp -d` folder, with clear names like `before.png` and `after.png`.
 - Record only when a still can't show it (motion, a flow over several steps). Keep each file under 10 MB.
 - Open every image, and check a recording through stills taken from it. A blank page, a stale page or anything private isn't proof.
-- The folder holds only the pictures and recordings someone should see.
+- The folder goes on the PR as it is, so keep it to a before and an after for each thing. Other sizes or states, and checks that nothing changed, belong in the report and not in the folder.
 
 ## Result
 
