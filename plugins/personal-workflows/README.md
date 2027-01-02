@@ -13,6 +13,8 @@ A change can pass review and tests and still look broken, so `verifier` opens th
 
 | Skill | Use it to |
 | --- | --- |
+| `idea-shaper` | Turn a few-word idea into a one-page brief, and save it to Notion only on my yes |
+| `new-project` | Start a website or Node bot from a brief or my answers, with checks, CI and a `CLAUDE.md` from day one |
 | `plan-only` | Plan a feature into `Task.md` and stop |
 | `build-plan` | Build an approved `Task.md` through to a draft PR |
 | `vexuas-review` | Review a PR or the current branch in my voice |
@@ -30,4 +32,4 @@ We end up giving the same corrections in different sessions, so `weekly-retro` l
 - It has to be a local task ("Only on this computer", or "Local"), since cloud ones can't see this laptop's transcripts.
 - Open that run's session to say yes or no to what it suggests.
 
-**Needs:** `gh` signed in, and lint, type-check and test commands listed in each project's `CLAUDE.md`. `design-implementer` also needs the Figma connector. `verifier` needs Node if a project has no browser tool of its own, and a `gh` new enough to have `--attach`.
+**Needs:** `gh` signed in, and lint, type-check and test commands listed in each project's `CLAUDE.md`. `design-implementer` also needs the Figma connector. `verifier` needs Node and a `gh` new enough to have `--attach`. `idea-shaper` needs the Notion connector to save, without it the brief stays in chat.
