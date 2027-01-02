@@ -1,0 +1,13 @@
+{
+  "name": "PROJECT_NAME",
+  "description": "PROJECT_PURPOSE",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=.env src/index.ts",
+    "start": "node --env-file-if-exists=.env src/index.ts",
+    "lint": "oxlint --deny-warnings",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  }
+}
