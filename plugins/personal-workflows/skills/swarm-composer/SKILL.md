@@ -92,7 +92,7 @@ Agent 1: short name
 | --- | --- |
 | Goal | What's true when it's finished |
 | You can't see | Background from this conversation, decisions and why, and anything needed from git-ignored files like `Task.md`, pasted in |
-| Your files | The branch to start (filled in with the starting commit at launch), then the files it may edit, or "read only" |
+| Your files | The worktree and branch (filled in at launch), then the files it may edit, or "read only" |
 | Leave alone | Files others own, shared files the lead edits, and anything not to change |
 | Agreed with others | Exact names and shapes shared between pieces, or "nothing shared" |
 | Done when | The exact command and the expected result, plus any install step a fresh checkout needs |
@@ -108,12 +108,37 @@ After the briefs, list:
 
 - any tickets that went elsewhere
 - the lead's own jobs
-- what the go covers: launching, agents committing on their own local branches, and the lead merging
-  and committing locally (say so if that includes the branch we're on now). Not pushing
+- what the go covers. For work that gets a plan, that's making the worktrees and planning, and
+  approving the plan covers the rest. Small jobs skip planning, so the go covers the rest too. The
+  rest is building, committing and merging locally (say so if that includes the branch we're on
+  now), pushing the branch and opening the draft PR
 
 Then stop and end the turn. Don't launch anything in the same turn.
 
-## 7. Launch, after the go
+## 7. Plan first, after the go
+
+The go starts the planning, not the building. We go through every plan together, even when there
+are five of them.
+
+- Keep the briefs light: the goal, what's already decided, the files and the safety rules. The how
+  belongs in the plan.
+- The lead makes a worktree per agent that edits (steps 1 to 5 below), then runs one `planner` in
+  each, so every piece gets its own `Task.md`.
+- Check the plans against each other for clashes, then bring them one at a time: a few plain
+  sentences, then the open decisions with AskUserQuestion.
+- If a ticket guards against something that might happen, first ask whether it ever has, with
+  dropping the ticket as a choice.
+- Once a plan is approved, launch an `implementer` in that worktree to build it while we go through
+  the next one.
+
+Read-only work and small jobs skip this, so the go covers them to the end. For the same change many
+times, only the first piece gets a plan, and approving it covers the repeats too.
+
+With three or more agents, keep one private tracker artifact from launch: what needs the user at
+the top, then where each agent is. No buttons or inputs, answers come in chat. Keep chat updates to
+a line or two that point at it.
+
+## 8. Launch
 
 For agents that edit:
 
@@ -121,8 +146,8 @@ For agents that edit:
    `git log --oneline <default branch on origin>..HEAD`. Find the default branch with
    `git symbolic-ref --short refs/remotes/origin/HEAD`, or use `origin/main` or `origin/master`
    when that isn't set. Ignore `.claude/worktrees/` in the status, those are agents' checkouts.
-2. If that turns up uncommitted work or commits of our own, tell the user before launching. The
-   agents' worktrees start from GitHub's default branch, so they miss both, pushed or not.
+2. Tell the user before launching if the agents would miss any of it. Worktrees never include
+   uncommitted work, and they only include our own commits if the starting commit in step 4 does.
 3. If the agents need uncommitted work, stop and ask the user to commit it, or to let us.
 4. Pick the starting commit:
    - **Pieces of one job** start from the job branch's latest commit. That's our current branch if
@@ -130,15 +155,17 @@ For agents that edit:
      if the job needs commits that aren't there yet.
    - **Separate tickets** start from the default branch on origin. If they need our unpushed work,
      ask first.
-5. Put `git switch -c <branch> <commit>` in "Your files" as the agent's first command. Every
-   agent gets its own branch name, or one per ticket if it has unrelated tiny tickets.
-6. Launch with `isolation: "worktree"` on each Agent call that edits, and put the calls for one
-   round in the same response so they run together.
+5. Make each worktree with `git worktree add -b <branch> <path> <commit>`, in a folder next to the
+   repo. Every agent gets its own branch name, or one per ticket if it has unrelated tiny tickets.
+   Put the full path in "Your files", and say it's the agent's workspace root: `Task.md`, every edit
+   and every git command belong there (`git -C <path>`), never in our own checkout.
+6. Launch without `isolation`, since a fresh worktree would miss the `Task.md`. Put the calls for
+   one round in the same response so they run together.
 7. Tell each agent to commit on its own branch, never push, and report back rather than guess
    when the brief doesn't cover something, since it can't ask the user.
 
-Agents that only read don't need a worktree or a branch. `planner` runs without a worktree too:
-it only writes `Task.md`, which is git-ignored, so the plan would be lost with the worktree.
+Agents that only read don't need a worktree or a branch. When the split is one agent, `planner`
+runs in our own checkout.
 
 For a repeated change, launch the first one alone. Read its diff, run its check and bring it
 into the job branch, then start the rest from that new commit so they can see the finished
@@ -147,7 +174,7 @@ example.
 If an agent fails or two clash, stop launching, find what the brief got wrong, fix it, and show
 the new brief before trying again. Give the retry a new branch name, since the old one is taken.
 
-## 8. Finish
+## 9. Finish
 
 - Check each agent only changed its own files: `git diff --name-only <starting commit>..<branch>`.
 - **Pieces of one job:** the lead merges each branch into the job branch, edits the shared files,
@@ -159,7 +186,7 @@ the new brief before trying again. Give the retry a new branch name, since the o
   each.
 - Then one fresh read-only agent per PR reviews the diff against the briefs. Fix what's real, in
   the same place the branch is open, and run the checks again.
-- Show the PRs we'd open and wait for a second go before pushing. Open them as drafts.
+- Push each branch and open its PR as a draft, then show the links.
 - **Read-only work:** put the reports together into one answer. No merge, no PR.
 
 Leave the worktrees in place and point to `worktree-cleanup` for clearing them out later.
