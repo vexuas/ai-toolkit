@@ -37,7 +37,7 @@ Go back and forth in short rounds of up to 3 questions, each building on the las
 - what it is and why they want it
 - who it's for and when they'd use it
 - what the first version must do and what it can leave out
-- any open question from the Notion page (if it's still open, the brief says "Not decided yet")
+- any open question from the Notion page
 
 Skip anything already answered. Use AskUserQuestion with two or three suggested answers per
 question, or plain chat with the same suggestions when that tool isn't there, and wait after each
@@ -46,6 +46,10 @@ round. Stop when every line of the brief would come from the user.
 They can say "just draft it" at any point (or up front). Then stop asking and mark whatever's
 missing as below. If they answer "not sure" or "you pick", or skip a question, mark it the same way
 and don't ask it again.
+
+An open question from the page is the exception, since they left it open themselves. It only becomes a
+suggestion if they say "you pick". Otherwise the brief repeats the question with "Not decided yet", in
+the section it belongs to.
 
 ## 3. Write the brief
 
@@ -67,7 +71,7 @@ Who would use it and when.
 Keep it honest:
 
 - Most of the brief should be the user's own answers. An answer they pick or write counts as theirs.
-- Anything they didn't say, because they cut the questions short, weren't sure, left it to us or
+- Anything else they didn't say, because they cut the questions short, weren't sure, left it to us or
   skipped it, starts with "Suggestion:", on its own line or sentence. That includes the reason, the
   users and what's left for later.
 - A yes to saving isn't a yes to each suggestion, so the marks stay until they agree to that one.
