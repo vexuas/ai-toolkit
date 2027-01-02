@@ -49,10 +49,10 @@ The `2>&1 | cat` on every `gh` command forces non-interactive mode and prevents 
 We put pictures of the change in the description, so a reviewer sees it without running it. This applies when we're given a proof folder and captions, or told the change couldn't be checked.
 
 - Write `body.md` in the proof folder itself, since paths in it are read from that file's folder. Still run `gh` from the repo, with full paths for `--body-file` and `--attach`.
-- Show each image as `![caption](./after.png)`. A video goes alone in its own paragraph as `![](./demo.webm)`, with its caption in the sentence before.
+- Show each image as `![caption](./after.png)`. A video goes alone in its own paragraph as `![](./demo.webm)`, with its caption in the sentence before. It ends up as a plain link on its own line, which GitHub shows as a player.
 - They go after the summary and before the ticket line, with a short sentence on what they show. If the repo's PR template has a screenshots section, use that.
 - **New PR:** add one `--attach "<proof folder>/after.png"` per file to the `gh pr create --draft` command.
-- **Open PR:** read the live description first (`gh pr view --json body --jq .body`) and keep the author's edits. Our old pictures are the ones whose links are listed under `## Proof on the PR` in `Task.md`, so swap only those. Any other picture stays, including one we can't tell about. Then run `gh pr edit` with `--body-file` and the same `--attach` flags.
+- **Open PR:** read the live description first and keep the author's edits. Save it with `gh pr view --json body --jq .body 2>/dev/null > <folder>/body.md`, since `gh` prints hints that `2>&1` would put in the description. Our old pictures are the ones whose links are listed under `## Proof on the PR` in `Task.md`, so swap only those. Any other picture stays, including one we can't tell about. Then run `gh pr edit` with `--body-file` and the same `--attach` flags.
 - **Open PR, couldn't check:** take our old pictures out and say why, with or without a proof folder. Without one, write `body.md` in a fresh `mktemp -d` folder.
 - **If the create or edit fails:** `2>&1 | cat` hides the exit code, so go by what GitHub says, and look for the PR before anything else. Then retry once:
   - No PR, and the check worked: `gh pr create` with no `--attach`, from a copy of `body.md` without the `./` links. Then `gh pr edit` with the original `body.md` and the files.
@@ -102,7 +102,7 @@ Relates to ABC-123
 - Delete a folder you made just for `body.md` once the live description is right.
 - **Always create as draft PR.** Never create a ready-for-review PR.
 - **Always use file-based PR body** (`--body-file`). Never use inline `--body`.
-- **Always pipe `gh` commands through `2>&1 | cat`** to defeat TTY detection.
+- **Always pipe `gh` commands through `2>&1 | cat`** to defeat TTY detection, except when saving a live description.
 - If `gh` is not available, present the title and description for the user to create manually.
 - Skip the push step only if the remote branch already has your latest commit.
 - If all changes are already committed, skip the commit step.
