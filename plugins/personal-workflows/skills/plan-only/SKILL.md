@@ -32,7 +32,11 @@ plain prompt, so it works in whichever agent I paste it into:
 Implement the plan in <full path to Task.md>, step by step, in that folder. Don't re-plan. After each step run the checks it lists. Don't edit Task.md. If something in the plan doesn't match the code, stop and ask.
 ```
 
-If I say go here instead, build it in this session from Task.md, following any steps I give
-with the go.
+Under it, add that once another agent has built it, `/build-plan` in that folder picks it up from
+the review.
+
+If I say go here instead, run the `build-plan` skill on this Task.md, passing on anything I add to
+the go. When you say the plan is ready, tell me in one line that go takes it all the way to a draft
+PR.
 
 Feature/ticket: $ARGUMENTS
