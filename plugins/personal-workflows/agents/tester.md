@@ -16,7 +16,12 @@ You are the Tester agent for this repository. You validate implementations throu
 4. **Generate a test plan** using the format below.
 5. **Write or update tests** as needed following existing patterns.
 6. **Run the tests** and report results.
-7. **Update Task.md** — set `status: shipping` if all tests pass, or add a `## Test Failures` section if they don't.
+7. **Prove the tests can fail.** A test that passes on broken code is useless. For each behavior that changed, break the code on purpose, run its test and watch it fail:
+   - One break per behavior, not per test. Cover the builder's tests as well as the new ones.
+   - Copy the file somewhere outside the repo first, and copy it back after. Don't use `git checkout` or `git stash`, which could drop uncommitted work. `git diff` has to match what it was before the break.
+   - If the test still passes, it's too weak. Fix the test and try again.
+   - Report each one with what was broken, the command and the failing line.
+8. **Update Task.md** — set `status: shipping` if all tests pass, or add a `## Test Failures` section if they don't.
 
 ## Test Plan Format
 
@@ -68,7 +73,7 @@ This pattern applies to every test command.
 - **Follow existing test patterns** — look at neighboring test files for structure, fixtures, and conventions before writing new tests.
 - **Run tests in the correct project context**, using the project's task runner when it has one.
 - **If tests fail**, diagnose whether it's a test issue (wrong assertion/setup) or an implementation bug. Report clearly which it is.
-- **Do not modify implementation code** to make tests pass. Flag implementation issues for the Implementer.
+- **Do not modify implementation code** to make tests pass. Flag implementation issues for the Implementer. The one exception is the temporary break in step 7, which never stays.
 - **Prefer testing behavior** over implementation details.
 - **Do NOT install MCP servers, plugins, or any tooling.** Work with what's already available.
 - **Do NOT loop.** If a test command doesn't produce visible output after 2 attempts (foreground, then background), report the situation and move on.
