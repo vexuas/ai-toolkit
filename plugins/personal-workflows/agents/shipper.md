@@ -31,10 +31,10 @@ You are the Shipper agent for this repository. You handle the final step of the 
 
 1. **Generate the PR title and body** — follow the PR Description Quality guidelines below.
 2. **Write the PR body to a temp file** using the `Write` tool (NOT shell echo/printf):
-   - Write to `/tmp/pr_body.md`
+   - Run `mktemp -d` to get a fresh folder and write to `<that folder>/body.md`. Several shippers can run at once, and sharing one file would swap their descriptions.
 3. **Create the draft PR:**
    ```
-   gh pr create --draft --title "<title>" --body-file /tmp/pr_body.md 2>&1 | cat
+   gh pr create --draft --title "<title>" --body-file "<that folder>/body.md" 2>&1 | cat
    ```
 4. **Verify it was created:**
    ```
