@@ -18,6 +18,7 @@ allowed-tools:
   - Bash(mkdir *)
   - Bash(file *)
   - Bash(ls *)
+  - Bash(mktemp *)
 ---
 
 # Verify a branch locally
@@ -100,10 +101,14 @@ At most two scenarios, each a numbered list. Every step carries:
 
 ## 6. Gather the files
 
-If the scenario needs files, collect real ones into `~/Downloads/<ticket>/`, one folder
-per scenario, with the order in each filename. Take them from wherever the project keeps
-them locally (a fixtures folder, local object storage). If that needs credentials, read
-them from the project's `.env` and never print them.
+Test files and screenshots pile up, so each check gets one fresh folder from `mktemp -d`.
+Print `open <folder>` with the real path so the user can find it, and ask them to save their
+screenshots and recordings there too.
+
+If the scenario needs files, collect real ones into it, one folder per scenario, with the
+order in each filename. Take them from wherever the project keeps them locally (a fixtures
+folder, local object storage). If that needs credentials, read them from the project's
+`.env` and never print them.
 
 Confirm each file is the type it claims with `file`.
 
@@ -126,6 +131,21 @@ Surface any that apply, with the value to use:
 
 Give a SQL query that proves the outcome independently of the UI, so a real failure is
 distinguishable from a rendering or filtering issue.
+
+## 9. Attach and clean up
+
+Once the user says they're done, offer to add their screenshots and recordings to the PR
+description. Only upload after a yes, and never the test files from step 6. Uploads can't
+be counted on to be deletable, so open each one first and check nothing private is in it.
+
+- Read the live description (`gh pr view --json body --jq .body`), save it to `body.md` in
+  the folder and add each picture as `![caption](./after.png)`, leaving the rest as it is.
+- From the repo, run `gh pr edit --body-file` with one `--attach` per file, all with full
+  paths. Each `./` link becomes the uploaded one.
+- Check the live PR shows every file, then delete the folder. If one is missing, keep it.
+
+If there's no PR or they say no, leave the folder and give its path. Never delete anything
+outside that folder.
 
 ## Rules
 
