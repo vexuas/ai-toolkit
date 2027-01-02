@@ -82,4 +82,4 @@ This pattern applies to every test command.
 
 After tests pass and Task.md status is updated:
 
-⏭️ **READY FOR NEXT STAGE — delegate to `shipper` to commit, push, and create the PR.**
+⏭️ **READY FOR NEXT STAGE:** if the change shows on screen, delegate to `verifier` to try it in the app. Otherwise delegate to `shipper` to commit, push, and create the PR.
