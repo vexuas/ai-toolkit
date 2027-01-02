@@ -1,5 +1,6 @@
-// Captioned recordings and boxed pictures for a PR. Pass in a browser launched with Playwright.
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+// Captioned recordings and boxed pictures for a PR. Pass in Chromium launched with Playwright.
+import { rmSync } from 'node:fs';
+import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -26,10 +27,36 @@ const recordingPage = (height, bar, cursor) => `<!doctype html><meta charset="ut
 </style><iframe name="app"></iframe><div id="bar"><span id="label"></span><span id="text"></span></div><div id="ring"></div>
 <svg id="cursor" viewBox="0 0 24 24"><path d="M3 2v17.5l4.6-4.3 3 6.8 3-1.3-3-6.7H17z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
 
+// Serves pages again without the headers that keep them out of a frame. Playwright's own routes skip redirects.
+const allowFraming = async (context, page) => {
+  const session = await context.newCDPSession(page);
+  const isBlocking = ({ name, value }) =>
+    /^x-frame-options$/i.test(name) || (/^content-security-policy$/i.test(name) && /frame-ancestors/i.test(value));
+  const isOutdated = ({ name }) => /^(content-encoding|content-length|transfer-encoding)$/i.test(name);
+
+  session.on('Fetch.requestPaused', async ({ requestId, responseStatusCode: status, responseHeaders: headers = [] }) => {
+    try {
+      const isRedirect = status >= 300 && status < 400;
+      if (!status || isRedirect || !headers.some(isBlocking)) return await session.send('Fetch.continueRequest', { requestId });
+      const { body, base64Encoded } = await session.send('Fetch.getResponseBody', { requestId });
+      await session.send('Fetch.fulfillRequest', {
+        requestId,
+        responseCode: status,
+        responseHeaders: headers.filter((header) => !isBlocking(header) && !isOutdated(header)),
+        body: base64Encoded ? body : Buffer.from(body).toString('base64'),
+      });
+    } catch {
+      // The page moved on or closed while this was loading.
+    }
+  });
+  await session.send('Fetch.enable', { patterns: [{ resourceType: 'Document', requestStage: 'Response' }] });
+};
+
 export async function startRecording(browser, { file, width = 1440, height = 900, contextOptions = {} }) {
   const bar = barHeight(width);
   const size = { width, height: height + bar };
   const videoFolder = await mkdtemp(join(tmpdir(), 'recording-'));
+  process.on('exit', () => rmSync(videoFolder, { recursive: true, force: true, maxRetries: 3 }));
   const context = await browser.newContext({
     serviceWorkers: 'block',
     ...contextOptions,
@@ -41,10 +68,10 @@ export async function startRecording(browser, { file, width = 1440, height = 900
     (route) => route.fulfill({ contentType: 'text/html', body: recordingPage(height, bar, cursor) }),
   );
   const page = await context.newPage();
+  await allowFraming(context, page);
   let cursor = { x: width / 2, y: height / 2 };
   let captionEnds = 0;
   let resultEnds = 0;
-  let isFramingAllowed = false;
 
   const showCaption = async (label, text) => {
     const isCutOff = await page.evaluate(
@@ -73,17 +100,9 @@ export async function startRecording(browser, { file, width = 1440, height = 900
       url,
     );
 
-  const allowFraming = async () => {
-    isFramingAllowed = true;
-    await context.route('**/*', async (route) => {
-      const request = route.request();
-      if (request.resourceType() !== 'document' || request.method() !== 'GET') return route.fallback();
-      if (new URL(request.url()).pathname === FRAME_PATH) return route.fallback();
-      const response = await route.fetch({ maxRedirects: 0 });
-      if (response.status() >= 300 && response.status() < 400) return route.fallback();
-      const { 'x-frame-options': _, 'content-security-policy': __, ...headers } = response.headers();
-      return route.fulfill({ response, headers });
-    });
+  const checkAppLoaded = () => {
+    const isErrorPage = page.frame({ name: 'app' }).url().startsWith('chrome-error:');
+    if (isErrorPage) throw new Error("The app didn't load in the recording");
   };
 
   const moveCursor = async (locator) => {
@@ -136,17 +155,14 @@ export async function startRecording(browser, { file, width = 1440, height = 900
       await page.goto(new URL(FRAME_PATH, url).href);
       await showCaption(label, text);
       await loadApp(url);
-      if (this.app.url().startsWith('chrome-error:') && !isFramingAllowed) {
-        await allowFraming();
-        await loadApp(url);
-      }
-      if (this.app.url().startsWith('chrome-error:')) throw new Error(`Couldn't open ${url} in the recording`);
+      checkAppLoaded();
       captionEnds = Date.now() + readingTime(text);
       await wait(SETTLE_MS);
     },
 
     async caption(label, text) {
       await holdCaption();
+      checkAppLoaded();
       await showCaption(label, text);
       await wait(SETTLE_MS);
     },
@@ -169,10 +185,10 @@ export async function startRecording(browser, { file, width = 1440, height = 900
 
     async finish() {
       await holdCaption();
+      checkAppLoaded();
       const video = page.video();
       await context.close();
       await video.saveAs(file);
-      await rm(videoFolder, { recursive: true });
     },
   };
 }
