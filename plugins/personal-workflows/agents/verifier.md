@@ -66,4 +66,4 @@ With it, report what you did and saw, the commit it ran on, the proof folder (or
 
 - No code fixes, commits, pushes or uploads.
 - Apart from `Task.md`, `git status --porcelain` has to match what it was when you started.
-- Stop what you started, delete your own installs and scratch files, and leave only the proof folder.
+- Stop what you started, delete your own installs and scratch files (server logs go in your temp folder too), and leave only the proof folder.

@@ -174,8 +174,8 @@ Give it the workspace path and let it pick what to check.
    Give it the proof folder and captions too, or why the app couldn't be checked.
 4. Local `HEAD` has to equal the PR's `headRefOid`, which catches a file left out of the push.
    With proof, read the live description and check every file shows as an uploaded link, then
-   delete the folder and log that it was uploaded and deleted. If an upload failed, keep it and
-   give its path in the report.
+   delete the folder and log that it was uploaded and deleted. If an upload failed, `shipper`
+   already retried, so don't try again: keep the folder and give its path in the report.
 5. Wait for CI with `gh pr checks <number> --watch`. It can find no checks right after a push, so
    look again. If the repo has no CI, say so in the report.
 6. If a check fails, here or in CI, see if it fails the same way on main (use a temporary worktree,

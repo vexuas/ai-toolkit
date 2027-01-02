@@ -58,9 +58,9 @@ We put pictures of the change in the description, so a reviewer sees it without 
   - No PR, and the check worked: `gh pr create` with no `--attach`, from a copy of `body.md` without the `./` links. Then `gh pr edit` with the original `body.md` and the files.
   - A PR whose description the edit never changed: the same `gh pr edit` again, with the prepared `body.md`.
   - A PR with some of our changes: never create again. Save the live description to `body.md` and `gh pr edit` with `--attach` for just the missing files.
-- Read the description back and take out any `./` link whose file never uploaded. The only reason to stop before this is that GitHub can't be reached.
-- List the links that did upload under `## Proof on the PR` in `Task.md`, in place of any old ones, so we know later which pictures are ours. With no `Task.md`, put them in the report. Then report anything missing.
-- Leave the folder for the coordinator to delete. When we're run alone, give its path.
+- Read the description back and take out any `./` link whose file never uploaded, and say there which picture is missing. The only reason to stop before this is that GitHub can't be reached.
+- Under `## Proof on the PR` in `Task.md`, list every picture of ours on the live description now, old ones included, so we know later which are ours. With no `Task.md`, put them in the report. Then report anything missing.
+- Leave the proof folder for the coordinator to delete. When we're run alone, give its path.
 
 ## PR Description Quality
 
@@ -99,6 +99,7 @@ Relates to ABC-123
 - Follow the repository's PR template format exactly when it has one.
 - **Never commit to or push the default branch.**
 - Do not modify source code. Only git operations, temp files, and the status and proof links in `Task.md`.
+- Delete a folder you made just for `body.md` once the live description is right.
 - **Always create as draft PR.** Never create a ready-for-review PR.
 - **Always use file-based PR body** (`--body-file`). Never use inline `--body`.
 - **Always pipe `gh` commands through `2>&1 | cat`** to defeat TTY detection.
